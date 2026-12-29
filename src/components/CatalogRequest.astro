@@ -1,0 +1,162 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  defaultCity?: string;
+  showDirectPdf?: boolean;
+  id?: string;
+}
+
+const { defaultCity = '', showDirectPdf = true, id = 'minta-katalog' } = Astro.props;
+const uid = `${id}-${Math.random().toString(36).slice(2, 7)}`;
+---
+<section id={id} class="info-card" data-catalog-form data-phone={SITE.phone}>
+  <p class="eyebrow">Katalog PDF 2027</p>
+  <h2 class="display display-md mt-2">Minta Katalog PDF Resmi.</h2>
+  <p class="body-copy mt-3">
+    Isi data singkat di bawah ini untuk membuka WhatsApp admin MahaRaya dengan format permintaan katalog PDF 2027.
+  </p>
+
+  <form class="mt-6 grid gap-4 sm:grid-cols-2" novalidate>
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-name`}>
+        Nama / PIC <span class="text-bronze">*</span>
+      </label>
+      <input
+        id={`${uid}-name`}
+        name="name"
+        type="text"
+        required
+        placeholder="Nama lengkap atau PIC"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      />
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-company`}>
+        Perusahaan / Instansi <span class="text-muted font-normal normal-case">(opsional)</span>
+      </label>
+      <input
+        id={`${uid}-company`}
+        name="company"
+        type="text"
+        placeholder="Nama perusahaan atau organisasi"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      />
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-qty`}>
+        Estimasi jumlah set <span class="text-muted font-normal normal-case">(opsional)</span>
+      </label>
+      <input
+        id={`${uid}-qty`}
+        name="qty"
+        type="number"
+        min="1"
+        step="1"
+        inputmode="numeric"
+        placeholder="Contoh: 50"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      />
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-city`}>
+        Kota tujuan <span class="text-muted font-normal normal-case">(opsional)</span>
+      </label>
+      <input
+        id={`${uid}-city`}
+        name="city"
+        type="text"
+        value={defaultCity}
+        placeholder="Contoh: Surabaya, Malang, Jakarta"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      />
+    </div>
+
+    <div class="sm:col-span-2">
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-need`}>
+        Kebutuhan <span class="text-muted font-normal normal-case">(opsional)</span>
+      </label>
+      <select
+        id={`${uid}-need`}
+        name="need"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      >
+        <option value="">Pilih jenis kebutuhan</option>
+        <option value="Katalog corporate / pengadaan">Katalog corporate / pengadaan</option>
+        <option value="Katalog personal / keluarga">Katalog personal / keluarga</option>
+      </select>
+    </div>
+
+    <p data-error hidden class="sm:col-span-2 text-xs font-semibold text-red-700"></p>
+
+    <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
+      <button type="submit" class="btn">Kirim Permintaan via WhatsApp</button>
+      {showDirectPdf && (
+        <a class="btn btn-outline" href="/katalog-lebaran-2027.pdf" download>
+          Unduh PDF Langsung
+        </a>
+      )}
+    </div>
+
+    <p class="sm:col-span-2 text-xs text-muted leading-6">
+      Klik tombol akan membuka WhatsApp dengan pesan terisi otomatis; Anda tetap mengirim pesan secara manual kepada admin ({SITE.phoneDisplay}).
+    </p>
+  </form>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-catalog-form]').forEach((root) => {
+    if (root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const form = root.querySelector('form')!;
+    const errorEl = root.querySelector<HTMLElement>('[data-error]')!;
+    const phone = root.dataset.phone || '6282131087971';
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      errorEl.hidden = true;
+      errorEl.textContent = '';
+
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const company = String(data.get('company') || '').trim();
+      const qtyRaw = String(data.get('qty') || '').trim();
+      const city = String(data.get('city') || '').trim();
+      const need = String(data.get('need') || '').trim();
+
+      if (!name) {
+        errorEl.textContent = 'Mohon isi Nama / PIC terlebih dahulu.';
+        errorEl.hidden = false;
+        (form.querySelector('[name="name"]') as HTMLElement)?.focus();
+        return;
+      }
+
+      if (qtyRaw !== '') {
+        const qtyNum = Number(qtyRaw);
+        if (!Number.isInteger(qtyNum) || qtyNum < 1 || qtyNum > 1000000) {
+          errorEl.textContent = 'Estimasi jumlah set harus berupa bilangan bulat positif.';
+          errorEl.hidden = false;
+          (form.querySelector('[name="qty"]') as HTMLElement)?.focus();
+          return;
+        }
+      }
+
+      const lines = [
+        'Halo MahaRaya, saya ingin meminta katalog PDF parcel Lebaran 2027.',
+        `Nama/PIC: ${name}`,
+        ...(company ? [`Perusahaan/Instansi: ${company}`] : []),
+        ...(qtyRaw ? [`Estimasi jumlah set: ${qtyRaw}`] : []),
+        ...(city ? [`Kota tujuan: ${city}`] : []),
+        ...(need ? [`Kebutuhan: ${need}`] : []),
+        'Mohon dibantu katalog dan informasi pemesanan.'
+      ];
+
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  });
+</script>

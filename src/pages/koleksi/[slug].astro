@@ -1,0 +1,263 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PageActions from '../../components/PageActions.astro';
+import PriceCalculator from '../../components/PriceCalculator.astro';
+import ProductSpecifications from '../../components/ProductSpecifications.astro';
+import ProductionInfo from '../../components/ProductionInfo.astro';
+import VerifiedReviews from '../../components/VerifiedReviews.astro';
+import RelatedProducts from '../../components/RelatedProducts.astro';
+import CorporateQuotation from '../../components/CorporateQuotation.astro';
+import ContactStrip from '../../components/ContactStrip.astro';
+import { products, productImage, productUrl, type Product } from '../../data/products';
+import { productContentMap } from '../../data/productContent';
+import { getPortfolioForProduct } from '../../data/portfolio';
+import { getReviewsForProduct, getProductRatingSummary } from '../../data/reviews';
+import { SITE, crumbs, rupiah, wa } from '../../data/site';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+
+const { p } = Astro.props as { p: Product };
+const content = productContentMap[p.slug];
+const portfolio = getPortfolioForProduct(p.slug);
+const reviews = getReviewsForProduct(p.slug);
+const ratingSummary = getProductRatingSummary(p.slug);
+
+const related = content.relatedSlugs
+  .map((slug) => products.find((x) => x.slug === slug))
+  .filter((x): x is Product => x !== undefined)
+  .filter((x) => x.slug !== p.slug)
+  .slice(0, 3);
+
+const offer = {
+  '@type': 'Offer',
+  price: p.price,
+  priceCurrency: 'IDR',
+  url: SITE.url + productUrl(p),
+  seller: { '@id': SITE.url + '/#business' }
+};
+
+const productSchema: Record<string, unknown> = {
+  '@type': 'Product',
+  '@id': SITE.url + productUrl(p) + '#product',
+  name: p.name,
+  description: p.description,
+  image: [SITE.url + productImage(p)],
+  sku: 'MR-' + p.no,
+  brand: { '@type': 'Brand', name: 'MahaRaya' },
+  category: 'Parcel Lebaran ' + p.category,
+  offers: offer
+};
+
+if (reviews.length > 0 && ratingSummary.average !== null) {
+  productSchema.aggregateRating = {
+    '@type': 'AggregateRating',
+    ratingValue: ratingSummary.average,
+    reviewCount: ratingSummary.count,
+    bestRating: 5,
+    worstRating: 1
+  };
+}
+
+const faqSchema =
+  content.faqs.length > 0
+    ? {
+        '@type': 'FAQPage',
+        mainEntity: content.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a }
+        }))
+      }
+    : null;
+
+const schema = [
+  crumbs([
+    { name: 'Koleksi', url: '/koleksi/' },
+    { name: p.name, url: productUrl(p) }
+  ]),
+  productSchema,
+  ...(faqSchema ? [faqSchema] : [])
+];
+
+const orderMessage =
+  'Halo MahaRaya, saya tertarik dengan ' +
+  p.name +
+  ' (koleksi ' +
+  p.no +
+  '). Mohon informasi ketersediaan dan penawaran.\nJumlah: \nLokasi pengiriman: \nTanggal dibutuhkan: ';
+---
+<Base
+  title={p.name + ' – Parcel Lebaran 2027 | MahaRaya'}
+  description={p.description + ' Harga ' + rupiah(p.price) + '. Konsultasi parcel Lebaran dari Malang.'}
+  image={productImage(p)}
+  schema={schema}
+  type="product"
+>
+  <Breadcrumb items={[{ name: 'Koleksi', url: '/koleksi/' }, { name: p.name }]} />
+
+  <section class="section-sm">
+    <div class="wrap grid md:grid-cols-2 gap-8 lg:gap-16 items-start">
+      <div>
+        <img
+          class="bg-[#eee7da] aspect-square object-cover"
+          src={productImage(p)}
+          alt={'Parcel Lebaran ' + p.name + ' berisi ' + p.items.join(', ')}
+          width="768"
+          height="768"
+          fetchpriority="high"
+        />
+        <p class="text-xs text-muted mt-3">
+          Visual ilustrasi dari referensi katalog 2027; detail final, motif, dan warna mengikuti konfirmasi admin.
+        </p>
+      </div>
+
+      <div class="pt-2">
+        <p class="eyebrow">Koleksi {p.no} · {p.category}</p>
+        <h1 class="display display-lg mt-4">{p.name}</h1>
+        <p class="body-copy mt-5">{p.description}</p>
+
+        <div class="mt-6 border-y border-line py-5 flex flex-wrap gap-8">
+          {p.early && (
+            <div>
+              <p class="eyebrow">Early bird price</p>
+              <p class="text-2xl font-bold mt-2">{rupiah(p.early)}</p>
+            </div>
+          )}
+          <div>
+            <p class="eyebrow">{p.early ? 'Season price' : 'Harga koleksi'}</p>
+            <p class="text-2xl font-bold mt-2 text-forest">{rupiah(p.price)}</p>
+          </div>
+        </div>
+        {p.early && <p class="text-xs text-muted mt-3">Masa berlaku early bird mengikuti konfirmasi admin.</p>}
+
+        <div class="mt-5 p-4 bg-[#ede7da]/65 border border-line">
+          <p class="text-sm leading-7 text-ink">{content.summaryAnswer}</p>
+          <p class="text-xs text-muted mt-2">
+            <strong>Rekomendasi penerima:</strong> {content.recommendedRecipients.join(', ')}
+          </p>
+        </div>
+
+        <h2 class="font-bold mt-6 mb-3">Isi koleksi</h2>
+        <ul class="list-disc pl-5 text-sm leading-8">
+          {p.items.map((i) => (
+            <li>{i}</li>
+          ))}
+        </ul>
+
+        {p.packaging && (
+          <>
+            <h2 class="font-bold mt-5">Kemasan</h2>
+            <p class="body-copy mt-2">{p.packaging}</p>
+          </>
+        )}
+        {p.note && <p class="text-sm text-muted mt-3">{p.note}</p>}
+
+        <PageActions
+          primary={{ label: 'Hitung Harga', href: '#kalkulator-harga' }}
+          secondary={{ label: 'Minta Penawaran Resmi', href: '#penawaran-resmi', outline: true }}
+          align="left"
+        />
+
+        <div class="flex flex-wrap gap-3 mt-3">
+          <a href={wa(orderMessage)} target="_blank" rel="noopener" class="btn btn-outline">
+            Tanya &amp; pesan via WhatsApp
+          </a>
+          <a href="/katalog/" class="btn btn-outline">Katalog</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm bg-paper">
+    <div class="wrap space-y-8">
+      <PriceCalculator fixedProduct={p} id="kalkulator-harga" />
+
+      <ProductSpecifications product={p} content={content} />
+
+      <article class="info-card">
+        <p class="eyebrow">Informasi produk</p>
+        <h2 class="display display-md mt-2">Tentang {p.name}.</h2>
+        <p class="body-copy mt-4">{content.seoDescription}</p>
+        <div class="grid md:grid-cols-2 gap-6 mt-6 pt-6 border-t border-line">
+          <div>
+            <h3 class="font-bold text-sm uppercase tracking-wider text-ink">Opsi personalisasi</h3>
+            <p class="body-copy mt-2">{content.personalizationNote}</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-sm uppercase tracking-wider text-ink">Pengiriman &amp; pengemasan</h3>
+            <p class="body-copy mt-2">{content.shippingNote}</p>
+          </div>
+        </div>
+      </article>
+
+      <ProductionInfo showDocs={true} />
+
+      <section class="info-card">
+        <p class="eyebrow">Rincian set</p>
+        <h2 class="display display-md mt-2">Detail isi dan contoh set.</h2>
+        <div class="grid md:grid-cols-[240px_1fr] gap-6 mt-5 items-center">
+          <figure>
+            <img
+              src={productImage(p)}
+              alt={`Contoh visual ${p.name} — ${p.items.join(', ')}`}
+              width="768"
+              height="768"
+              loading="lazy"
+              class="aspect-square object-cover bg-[#eee7da]"
+            />
+            <figcaption class="text-xs text-muted mt-2">
+              {p.name} · {p.packaging ?? 'Kemasan sesuai katalog'}
+            </figcaption>
+          </figure>
+          <div>
+            <p class="text-sm font-bold text-ink">Komponen dalam 1 set:</p>
+            <ul class="list-disc pl-5 mt-2 space-y-1.5 text-sm text-muted">
+              {p.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+            <p class="text-xs text-muted mt-4">
+              Visual ilustrasi dari referensi katalog; detail final mengikuti konfirmasi admin dan sampel bila diperlukan.
+            </p>
+          </div>
+        </div>
+        {portfolio.length > 0 && (
+          <div class="grid md:grid-cols-2 gap-4 mt-6 pt-6 border-t border-line">
+            {portfolio.map((item) => (
+              <div class="border border-line p-4 bg-ivory">
+                <img src={item.image} alt={item.alt} width="768" height="768" loading="lazy" class="aspect-square object-cover mb-3" />
+                <p class="font-bold text-sm text-ink">{item.projectTitle ?? item.eventType}</p>
+                <p class="text-xs text-muted mt-1">{item.contentsSummary}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <VerifiedReviews productSlug={p.slug} productName={p.name} />
+
+      {content.faqs.length > 0 && (
+        <section class="info-card">
+          <p class="eyebrow">Pertanyaan produk</p>
+          <h2 class="display display-md mt-2 mb-6">FAQ {p.name}.</h2>
+          <div class="divider">
+            {content.faqs.map((f) => (
+              <details class="faq">
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <CorporateQuotation defaultProduct={p} id="penawaran-resmi" />
+    </div>
+  </section>
+
+  <RelatedProducts products={related} heading="Koleksi terkait yang dapat dipertimbangkan." />
+  <ContactStrip />
+</Base>

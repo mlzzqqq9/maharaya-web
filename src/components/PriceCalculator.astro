@@ -1,0 +1,333 @@
+---
+import { products, type Product } from '../data/products';
+import { SITE, rupiah } from '../data/site';
+
+interface Props {
+  fixedProduct?: Product;
+  defaultCity?: string;
+  id?: string;
+}
+
+const { fixedProduct, defaultCity = '', id = 'kalkulator-harga' } = Astro.props;
+const initialProduct = fixedProduct ?? products[0];
+const uid = `${id}-${Math.random().toString(36).slice(2, 7)}`;
+
+const productsMeta = products.map((p) => ({
+  slug: p.slug,
+  no: p.no,
+  name: p.name,
+  price: p.price,
+  early: p.early ?? null
+}));
+---
+<section
+  id={id}
+  class="info-card"
+  data-price-calculator
+  data-phone={SITE.phone}
+  data-fixed-slug={fixedProduct ? fixedProduct.slug : ''}
+  data-default-city={defaultCity}
+  data-products={JSON.stringify(productsMeta)}
+>
+  <p class="eyebrow">Simulasi anggaran</p>
+  <h2 class="display display-md mt-2">Hitung estimasi kebutuhan parcel.</h2>
+  <p class="body-copy mt-3">
+    Simulasikan total harga produk berdasarkan harga katalog resmi untuk {fixedProduct ? fixedProduct.name : 'pilihan set MahaRaya'}.
+  </p>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-[1.15fr_0.85fr] items-start">
+    <div class="grid gap-4">
+      {!fixedProduct && (
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-set`}>
+            Set pilihan
+          </label>
+          <select
+            id={`${uid}-set`}
+            data-calc-product
+            class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+          >
+            {products.map((p) => (
+              <option value={p.slug} selected={p.slug === initialProduct.slug}>
+                {p.no} — {p.name} ({rupiah(p.price)})
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      <div>
+        <span class="block text-xs font-bold uppercase tracking-wider text-ink mb-2">Jenis harga</span>
+        <div class="flex flex-wrap gap-2" role="radiogroup" aria-label="Pilih jenis harga">
+          <label class="pill cursor-pointer gap-2 min-h-[44px]" data-tier-label="season">
+            <input
+              type="radio"
+              name={`${uid}-tier`}
+              value="season"
+              checked
+              data-calc-tier
+              class="accent-[#293d32]"
+            />
+            <span>Season / standar (<span data-season-price>{rupiah(initialProduct.price)}</span>)</span>
+          </label>
+          <label
+            class={`pill cursor-pointer gap-2 min-h-[44px] ${initialProduct.early ? '' : 'hidden'}`}
+            data-tier-label="early"
+          >
+            <input
+              type="radio"
+              name={`${uid}-tier`}
+              value="early"
+              data-calc-tier
+              class="accent-[#293d32]"
+            />
+            <span>Early bird — konfirmasi masa berlaku (<span data-early-price>{initialProduct.early ? rupiah(initialProduct.early) : ''}</span>)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-recipients`}>
+            Jumlah penerima
+          </label>
+          <input
+            id={`${uid}-recipients`}
+            type="number"
+            min="1"
+            max="1000000"
+            step="1"
+            inputmode="numeric"
+            value="1"
+            data-calc-recipients
+            class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-per`}>
+            Set per penerima
+          </label>
+          <input
+            id={`${uid}-per`}
+            type="number"
+            min="1"
+            max="1000"
+            step="1"
+            inputmode="numeric"
+            value="1"
+            data-calc-per
+            class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-reserve`}>
+            Set cadangan
+          </label>
+          <input
+            id={`${uid}-reserve`}
+            type="number"
+            min="0"
+            max="100000"
+            step="1"
+            inputmode="numeric"
+            value="0"
+            data-calc-reserve
+            class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+          />
+        </div>
+      </div>
+
+      {defaultCity !== undefined && (
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-city`}>
+            Kota tujuan <span class="text-muted font-normal normal-case">(opsional)</span>
+          </label>
+          <input
+            id={`${uid}-city`}
+            type="text"
+            value={defaultCity}
+            placeholder="Contoh: Malang, Surabaya, Jakarta"
+            data-calc-city
+            class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+          />
+        </div>
+      )}
+
+      <p data-calc-error hidden class="text-xs font-semibold text-red-700"></p>
+    </div>
+
+    <div class="bg-[#ede7da] border border-line p-6 flex flex-col justify-between gap-5" aria-live="polite" aria-atomic="true">
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between gap-4 border-b border-line pb-2.5">
+          <span class="text-muted">Set pilihan</span>
+          <span class="font-bold text-ink text-right" data-out-name>{initialProduct.name}</span>
+        </div>
+        <div class="flex justify-between gap-4 border-b border-line pb-2.5">
+          <span class="text-muted">Harga per set</span>
+          <span class="font-bold text-ink" data-out-unit>{rupiah(initialProduct.price)}</span>
+        </div>
+        <div class="flex justify-between gap-4 border-b border-line pb-2.5">
+          <span class="text-muted">Total jumlah set</span>
+          <span class="font-bold text-ink" data-out-sets>1 set</span>
+        </div>
+        <div class="pt-1">
+          <p class="eyebrow">Estimasi total harga produk</p>
+          <p class="display text-3xl sm:text-4xl font-bold text-forest mt-1" data-out-total>
+            {rupiah(initialProduct.price)}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <a
+          href="#"
+          target="_blank"
+          rel="noopener"
+          class="btn w-full text-center"
+          data-calc-wa
+        >
+          Minta Penawaran Resmi via WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <p class="text-xs text-muted leading-6 mt-5">
+    Simulasi merupakan estimasi harga produk berdasarkan katalog, belum termasuk personalisasi, kemasan tambahan, pengiriman, rush fee, atau ketentuan lain yang perlu dikonfirmasi. Bukan invoice, quotation final, atau konfirmasi stok.
+  </p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-price-calculator]').forEach((root) => {
+    if (root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const phone = root.dataset.phone || '6282131087971';
+    const fixedSlug = root.dataset.fixedSlug || '';
+    const products = JSON.parse(root.dataset.products || '[]') as {
+      slug: string;
+      no: string;
+      name: string;
+      price: number;
+      early: number | null;
+    }[];
+
+    const productSel = root.querySelector<HTMLSelectElement>('[data-calc-product]');
+    const tierRadios = [...root.querySelectorAll<HTMLInputElement>('[data-calc-tier]')];
+    const earlyLabel = root.querySelector<HTMLElement>('[data-tier-label="early"]');
+    const seasonPriceEl = root.querySelector<HTMLElement>('[data-season-price]');
+    const earlyPriceEl = root.querySelector<HTMLElement>('[data-early-price]');
+
+    const recipientsInput = root.querySelector<HTMLInputElement>('[data-calc-recipients]')!;
+    const perInput = root.querySelector<HTMLInputElement>('[data-calc-per]')!;
+    const reserveInput = root.querySelector<HTMLInputElement>('[data-calc-reserve]')!;
+    const cityInput = root.querySelector<HTMLInputElement>('[data-calc-city]');
+    const errorEl = root.querySelector<HTMLElement>('[data-calc-error]')!;
+
+    const outName = root.querySelector<HTMLElement>('[data-out-name]')!;
+    const outUnit = root.querySelector<HTMLElement>('[data-out-unit]')!;
+    const outSets = root.querySelector<HTMLElement>('[data-out-sets]')!;
+    const outTotal = root.querySelector<HTMLElement>('[data-out-total]')!;
+    const waLink = root.querySelector<HTMLAnchorElement>('[data-calc-wa]')!;
+
+    const formatRp = (n: number) => 'Rp' + new Intl.NumberFormat('id-ID').format(n);
+
+    function parseStrictInt(raw: string, min: number, max: number): number | null {
+      const trimmed = raw.trim();
+      if (!/^\d+$/.test(trimmed)) return null;
+      const num = Number(trimmed);
+      if (!Number.isSafeInteger(num) || num < min || num > max) return null;
+      return num;
+    }
+
+    function getActiveProduct() {
+      const slug = fixedSlug || productSel?.value || products[0]?.slug;
+      return products.find((p) => p.slug === slug) || products[0];
+    }
+
+    function getActiveTier(product: (typeof products)[number]): 'season' | 'early' {
+      const checked = tierRadios.find((r) => r.checked)?.value;
+      if (checked === 'early' && product.early) return 'early';
+      return 'season';
+    }
+
+    function update() {
+      const product = getActiveProduct();
+      if (!product) return;
+
+      if (seasonPriceEl) seasonPriceEl.textContent = formatRp(product.price);
+      if (earlyLabel && earlyPriceEl) {
+        if (product.early) {
+          earlyLabel.classList.remove('hidden');
+          earlyPriceEl.textContent = formatRp(product.early);
+        } else {
+          earlyLabel.classList.add('hidden');
+          const seasonRadio = tierRadios.find((r) => r.value === 'season');
+          if (seasonRadio) seasonRadio.checked = true;
+        }
+      }
+
+      const recipients = parseStrictInt(recipientsInput.value, 1, 1000000);
+      const per = parseStrictInt(perInput.value, 1, 1000);
+      const reserve = parseStrictInt(reserveInput.value, 0, 100000);
+
+      if (recipients === null || per === null || reserve === null) {
+        errorEl.textContent =
+          'Masukkan bilangan bulat yang valid (minimal 1 penerima, 1 set per penerima, dan cadangan >= 0).';
+        errorEl.hidden = false;
+        return;
+      }
+
+      const totalSets = recipients * per + reserve;
+      if (!Number.isSafeInteger(totalSets) || totalSets > 10000000) {
+        errorEl.textContent = 'Jumlah set melebihi batas simulasi.';
+        errorEl.hidden = false;
+        return;
+      }
+
+      errorEl.hidden = true;
+      errorEl.textContent = '';
+
+      const tier = getActiveTier(product);
+      const unitPrice = tier === 'early' && product.early ? product.early : product.price;
+      const totalPrice = totalSets * unitPrice;
+
+      outName.textContent = product.name;
+      outUnit.textContent = formatRp(unitPrice);
+      outSets.textContent = `${new Intl.NumberFormat('id-ID').format(totalSets)} set`;
+      outTotal.textContent = formatRp(totalPrice);
+
+      const city = cityInput?.value.trim() || '';
+      const lines = [
+        'Halo MahaRaya, saya ingin meminta penawaran resmi parcel Lebaran 2027.',
+        `Produk: ${product.name}`,
+        `Kode set: ${product.no}`,
+        `Jenis harga: ${tier === 'early' ? 'Early bird (konfirmasi masa berlaku)' : 'Season / standar'}`,
+        `Harga katalog per set: ${formatRp(unitPrice)}`,
+        `Jumlah penerima: ${recipients}`,
+        `Jumlah set: ${totalSets}`,
+        `Estimasi harga produk: ${formatRp(totalPrice)}`,
+        ...(city ? [`Kota tujuan: ${city}`] : []),
+        'Mohon konfirmasi stok, personalisasi, biaya tambahan dan jadwal.'
+      ];
+      waLink.href = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
+
+      document.dispatchEvent(
+        new CustomEvent('maharaya:calc-change', {
+          detail: { slug: product.slug, tier, totalSets, unitPrice, totalPrice }
+        })
+      );
+    }
+
+    productSel?.addEventListener('change', update);
+    tierRadios.forEach((r) => r.addEventListener('change', update));
+    recipientsInput.addEventListener('input', update);
+    perInput.addEventListener('input', update);
+    reserveInput.addEventListener('input', update);
+    cityInput?.addEventListener('input', update);
+
+    update();
+  });
+</script>

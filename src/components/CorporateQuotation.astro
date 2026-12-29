@@ -1,0 +1,310 @@
+---
+import { products, type Product } from '../data/products';
+import { SITE, rupiah } from '../data/site';
+
+interface Props {
+  defaultProduct?: Product;
+  defaultCity?: string;
+  defaultCategory?: string;
+  id?: string;
+}
+
+const {
+  defaultProduct,
+  defaultCity = '',
+  defaultCategory = '',
+  id = 'penawaran-resmi'
+} = Astro.props;
+
+const uid = `${id}-${Math.random().toString(36).slice(2, 7)}`;
+const productsMeta = products.map((p) => ({
+  slug: p.slug,
+  no: p.no,
+  name: p.name,
+  price: p.price,
+  early: p.early ?? null
+}));
+---
+<section id={id} class="info-card" data-quotation-form data-phone={SITE.phone} data-products={JSON.stringify(productsMeta)}>
+  <p class="eyebrow">Pengadaan &amp; Penawaran Resmi</p>
+  <h2 class="display display-md mt-2">Minta Penawaran Resmi.</h2>
+  <p class="body-copy mt-3">
+    Lengkapi informasi kebutuhan Anda untuk diteruskan ke WhatsApp admin MahaRaya. Penawaran resmi disampaikan oleh admin setelah verifikasi stok, spesifikasi, dan jadwal.
+  </p>
+
+  <form class="mt-6 grid gap-4 sm:grid-cols-2" novalidate>
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-pic`}>
+        Nama PIC <span class="text-bronze">*</span>
+      </label>
+      <input
+        id={`${uid}-pic`}
+        name="pic"
+        type="text"
+        required
+        placeholder="Nama penanggung jawab"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      />
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-company`}>
+        Perusahaan / Instansi <span class="text-muted font-normal normal-case">(opsional)</span>
+      </label>
+      <input
+        id={`${uid}-company`}
+        name="company"
+        type="text"
+        placeholder="Nama perusahaan, instansi, atau personal"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      />
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-product`}>
+        Pilihan set
+      </label>
+      <select
+        id={`${uid}-product`}
+        name="productSlug"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      >
+        <option value="">Belum ditentukan / Konsultasi</option>
+        {products.map((p) => (
+          <option value={p.slug} selected={defaultProduct?.slug === p.slug}>
+            {p.no} — {p.name} ({rupiah(p.price)})
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-tier`}>
+        Pilihan harga
+      </label>
+      <select
+        id={`${uid}-tier`}
+        name="priceTier"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      >
+        <option value="season">Season / Standar</option>
+        <option value="early" disabled={!defaultProduct?.early}>
+          Early bird (konfirmasi masa berlaku)
+        </option>
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-qty`}>
+        Jumlah penerima / set
+      </label>
+      <input
+        id={`${uid}-qty`}
+        name="qty"
+        type="number"
+        min="1"
+        step="1"
+        inputmode="numeric"
+        value="1"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      />
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-budget`}>
+        Anggaran per set <span class="text-muted font-normal normal-case">(opsional)</span>
+      </label>
+      <input
+        id={`${uid}-budget`}
+        name="budget"
+        type="text"
+        placeholder="Contoh: Rp100.000 - Rp250.000"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      />
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-city`}>
+        Kota / alamat tujuan ringkas
+      </label>
+      <input
+        id={`${uid}-city`}
+        name="city"
+        type="text"
+        value={defaultCity}
+        placeholder="Contoh: Jakarta Selatan / Malang"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      />
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-date`}>
+        Tanggal dibutuhkan <span class="text-muted font-normal normal-case">(opsional)</span>
+      </label>
+      <input
+        id={`${uid}-date`}
+        name="neededDate"
+        type="text"
+        placeholder="Contoh: Minggu ke-2 Ramadan"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      />
+    </div>
+
+    <div class="sm:col-span-2">
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-pers`}>
+        Kebutuhan personalisasi <span class="text-muted font-normal normal-case">(opsional)</span>
+      </label>
+      <input
+        id={`${uid}-pers`}
+        name="personalization"
+        type="text"
+        value={defaultCategory ? `Kategori: ${defaultCategory}` : ''}
+        placeholder="Contoh: Kartu ucapan perusahaan, logo, pita/sleeve"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink min-h-[44px]"
+      />
+    </div>
+
+    <div class="sm:col-span-2">
+      <label class="block text-xs font-bold uppercase tracking-wider text-ink mb-1.5" for={`${uid}-notes`}>
+        Catatan tambahan <span class="text-muted font-normal normal-case">(opsional)</span>
+      </label>
+      <textarea
+        id={`${uid}-notes`}
+        name="notes"
+        rows="2"
+        placeholder="Informasi pengiriman multi-alamat, syarat dokumen, atau pertanyaan lain"
+        class="w-full border border-line bg-ivory px-3.5 py-2.5 text-sm text-ink"
+      ></textarea>
+    </div>
+
+    <p data-error hidden class="sm:col-span-2 text-xs font-semibold text-red-700"></p>
+
+    <div class="sm:col-span-2 flex flex-wrap items-center gap-3 pt-1">
+      <button type="submit" class="btn">Ajukan Penawaran via WhatsApp</button>
+    </div>
+
+    <p class="sm:col-span-2 text-xs text-muted leading-6">
+      Simulasi dan form ini bukan penawaran resmi atau invoice. Penawaran resmi disampaikan oleh admin MahaRaya setelah verifikasi stok, personalisasi, dan jadwal. Klik tombol akan membuka WhatsApp untuk Anda kirim secara manual.
+    </p>
+  </form>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-quotation-form]').forEach((root) => {
+    if (root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const form = root.querySelector('form')!;
+    const errorEl = root.querySelector<HTMLElement>('[data-error]')!;
+    const phone = root.dataset.phone || '6282131087971';
+    const products = JSON.parse(root.dataset.products || '[]') as {
+      slug: string;
+      no: string;
+      name: string;
+      price: number;
+      early: number | null;
+    }[];
+
+    const productSel = form.querySelector<HTMLSelectElement>('[name="productSlug"]')!;
+    const tierSel = form.querySelector<HTMLSelectElement>('[name="priceTier"]')!;
+    const qtyInput = form.querySelector<HTMLInputElement>('[name="qty"]')!;
+
+    const formatRp = (n: number) => 'Rp' + new Intl.NumberFormat('id-ID').format(n);
+
+    function syncTierAvailability() {
+      const selected = products.find((p) => p.slug === productSel.value);
+      const earlyOpt = tierSel.querySelector<HTMLOptionElement>('option[value="early"]');
+      if (earlyOpt) {
+        const hasEarly = Boolean(selected?.early);
+        earlyOpt.disabled = !hasEarly;
+        if (!hasEarly && tierSel.value === 'early') {
+          tierSel.value = 'season';
+        }
+      }
+    }
+
+    productSel.addEventListener('change', syncTierAvailability);
+    syncTierAvailability();
+
+    // Listen to calculator updates on the same page
+    document.addEventListener('maharaya:calc-change', (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      if (!detail) return;
+      if (detail.slug && productSel.value !== detail.slug) {
+        productSel.value = detail.slug;
+        syncTierAvailability();
+      }
+      if (detail.tier) {
+        tierSel.value = detail.tier;
+        syncTierAvailability();
+      }
+      if (typeof detail.totalSets === 'number' && detail.totalSets >= 1) {
+        qtyInput.value = String(detail.totalSets);
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      errorEl.hidden = true;
+      errorEl.textContent = '';
+
+      const data = new FormData(form);
+      const pic = String(data.get('pic') || '').trim();
+      const company = String(data.get('company') || '').trim();
+      const slug = String(data.get('productSlug') || '').trim();
+      const tier = String(data.get('priceTier') || 'season');
+      const qtyRaw = String(data.get('qty') || '').trim();
+      const budget = String(data.get('budget') || '').trim();
+      const city = String(data.get('city') || '').trim();
+      const neededDate = String(data.get('neededDate') || '').trim();
+      const personalization = String(data.get('personalization') || '').trim();
+      const notes = String(data.get('notes') || '').trim();
+
+      if (!pic) {
+        errorEl.textContent = 'Mohon isi Nama PIC terlebih dahulu.';
+        errorEl.hidden = false;
+        (form.querySelector('[name="pic"]') as HTMLElement)?.focus();
+        return;
+      }
+
+      const qtyNum = qtyRaw === '' ? 1 : Number(qtyRaw);
+      if (!Number.isInteger(qtyNum) || qtyNum < 1 || qtyNum > 1000000) {
+        errorEl.textContent = 'Jumlah penerima / set harus berupa bilangan bulat positif.';
+        errorEl.hidden = false;
+        qtyInput.focus();
+        return;
+      }
+
+      const selected = products.find((p) => p.slug === slug);
+      const unitPrice = selected
+        ? tier === 'early' && selected.early
+          ? selected.early
+          : selected.price
+        : null;
+
+      const lines = [
+        'Halo MahaRaya, saya ingin meminta penawaran resmi parcel Lebaran 2027.',
+        `Nama PIC: ${pic}`,
+        ...(company ? [`Perusahaan/Instansi: ${company}`] : []),
+        `Pilihan set: ${selected ? `${selected.name} (kode ${selected.no})` : 'Konsultasi pilihan set'}`,
+        ...(selected && unitPrice
+          ? [
+              `Jenis harga: ${tier === 'early' && selected.early ? 'Early bird (konfirmasi masa berlaku)' : 'Season / standar'}`,
+              `Harga katalog per set: ${formatRp(unitPrice)}`,
+              `Jumlah set: ${qtyNum}`,
+              `Estimasi harga produk: ${formatRp(unitPrice * qtyNum)}`
+            ]
+          : [`Jumlah set: ${qtyNum}`]),
+        ...(budget ? [`Anggaran per set: ${budget}`] : []),
+        ...(personalization ? [`Kebutuhan personalisasi: ${personalization}`] : []),
+        ...(city ? [`Kota/alamat tujuan: ${city}`] : []),
+        ...(neededDate ? [`Tanggal dibutuhkan: ${neededDate}`] : []),
+        ...(notes ? [`Catatan: ${notes}`] : []),
+        'Mohon konfirmasi stok, personalisasi, biaya tambahan, dan jadwal.'
+      ];
+
+      const url = `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  });
+</script>

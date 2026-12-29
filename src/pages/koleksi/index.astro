@@ -1,0 +1,186 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import ContactStrip from '../../components/ContactStrip.astro';
+import PageActions from '../../components/PageActions.astro';
+import { products, productUrl } from '../../data/products';
+import { SITE, crumbs, wa } from '../../data/site';
+
+const schema = [
+  crumbs([{ name: 'Koleksi', url: '/koleksi/' }]),
+  {
+    '@type': 'ItemList',
+    name: 'Koleksi Parcel Lebaran MahaRaya',
+    numberOfItems: products.length,
+    itemListElement: products.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: p.name,
+      url: SITE.url + productUrl(p)
+    }))
+  }
+];
+
+const collectionFaqs = [
+  {
+    q: 'Bagaimana memilih paket sesuai tujuan pemberian (karyawan, klien, direksi, atau ibadah)?',
+    a: 'Untuk karyawan, seri Essential seperti Eid Everyday Totebag (Rp79.000) atau Botanical Glass & Treats (season Rp99.000) banyak dipilih. Untuk klien dan mitra, seri Signature seperti Jasmine Celebration atau Signature Home & Treats relevan. Untuk direksi/VIP, pertimbangkan Royal Tea Collection atau Botanical Matcha Ritual, dan untuk bingkisan ibadah tersedia Sacred Harmony, The Reverence Set, serta Serene Eid Duo.'
+  },
+  {
+    q: 'Mengapa ada dua harga pada tiga set Essential?',
+    a: 'Botanical Glass & Treats, Jasmine Mug & Cookies, dan Samica Ceramic Duo mencantumkan harga early bird dan harga season di katalog 2027. Masa berlaku harga early bird dikonfirmasi oleh admin sebelum pemesanan.'
+  },
+  {
+    q: 'Bagaimana cara menghitung estimasi anggaran untuk banyak penerima?',
+    a: 'Klik "Hitung Estimasi" pada kartu produk yang Anda minati untuk membuka kalkulator jumlah set dan estimasi harga produk sesuai katalog.'
+  }
+];
+---
+<Base
+  title="Koleksi Parcel Lebaran 2027 | MahaRaya Malang"
+  description="Jelajahi 11 set parcel Lebaran MahaRaya 2027, mulai Rp79.000. Pilihan Essential, Signature, dan Ibadah untuk hadiah pribadi maupun perusahaan."
+  image="/images/cover-koleksi.webp"
+  schema={schema}
+>
+  <Breadcrumb items={[{ name: 'Koleksi' }]} />
+
+  <PageHero
+    cover="/images/cover-koleksi.webp"
+    coverAlt="Beragam pilihan koleksi parcel Lebaran MahaRaya 2027"
+    eyebrow="Lebaran 2027"
+    title="Koleksi parcel Lebaran."
+    description="Dari bingkisan sederhana hingga parcel eksklusif. Pilih berdasarkan karakter penerima, tujuan pemberian, dan anggaran."
+  >
+    <PageActions
+      primary={{ label: 'Lihat Katalog PDF', href: '/katalog/' }}
+      secondary={{ label: 'Konsultasi', href: wa('Halo MahaRaya, saya ingin konsultasi pemilihan koleksi parcel Lebaran 2027.'), target: '_blank', outline: true }}
+      align="left"
+    />
+  </PageHero>
+
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="flex flex-col lg:flex-row justify-between gap-4 items-start lg:items-center border-y border-line py-4 mb-8">
+        <div class="filterbar" aria-label="Filter kategori">
+          {['Semua', 'Essential', 'Signature', 'Ibadah'].map((c, i) => (
+            <button class="pill" type="button" data-filter={c} aria-pressed={i === 0 ? 'true' : 'false'}>
+              {c}
+            </button>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap gap-3 items-center w-full lg:w-auto">
+          <label for="purpose" class="sr-only">Tujuan pemberian</label>
+          <select id="purpose" class="border border-line py-2.5 px-3 text-sm bg-paper min-h-[44px]">
+            <option value="">Semua penerima</option>
+            <option value="Karyawan">Untuk Karyawan</option>
+            <option value="Klien">Untuk Klien</option>
+            <option value="Direksi">Untuk Direksi / VIP</option>
+            <option value="Mitra">Untuk Mitra Bisnis</option>
+            <option value="Ibadah">Bingkisan Ibadah</option>
+            <option value="Keluarga">Untuk Keluarga</option>
+          </select>
+
+          <label for="budget" class="sr-only">Anggaran</label>
+          <select id="budget" class="border border-line py-2.5 px-3 text-sm bg-paper min-h-[44px]">
+            <option value="">Semua harga</option>
+            <option value="100000">Hingga Rp100.000 (mulai / season)</option>
+            <option value="150000">Hingga Rp150.000</option>
+            <option value="300000">Hingga Rp300.000</option>
+            <option value="450000">Hingga Rp450.000</option>
+            <option value="999999">Semua hingga Rp1 juta</option>
+          </select>
+
+          <label for="search" class="sr-only">Cari koleksi</label>
+          <input
+            id="search"
+            type="search"
+            placeholder="Cari nama set"
+            class="border border-line py-2.5 px-3 text-sm bg-paper max-w-[190px] min-h-[44px]"
+          />
+        </div>
+      </div>
+
+      <p id="count" class="text-sm text-muted mb-6" aria-live="polite">11 koleksi</p>
+      <div class="product-grid" id="product-grid">
+        {products.map((p) => (
+          <ProductCard p={p} />
+        ))}
+      </div>
+      <p id="empty" hidden class="body-copy py-12 text-center">Belum ada produk yang cocok. Coba ubah filter.</p>
+
+      <div class="mt-9 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+        <p class="text-xs text-muted max-w-2xl">
+          Harga berdasarkan katalog resmi. Masa berlaku early bird (bila tercantum sebagai harga mulai), stok, spesifikasi final, custom, dan pengiriman perlu dikonfirmasi.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a class="btn btn-outline" href="/katalog/">Katalog PDF</a>
+          <a class="btn" href="/kontak/#penawaran-resmi">Minta Penawaran Resmi</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-paper">
+    <div class="narrow">
+      <p class="eyebrow text-center">Panduan pemilihan</p>
+      <h2 class="display display-md text-center mt-2 mb-8">Pertanyaan seputar pemilihan paket.</h2>
+      <div class="divider">
+        {collectionFaqs.map((f) => (
+          <details class="faq">
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <ContactStrip />
+</Base>
+
+<script>
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const items = [...document.querySelectorAll<HTMLElement>('.product-card')];
+  const purpose = document.querySelector<HTMLSelectElement>('#purpose')!;
+  const budget = document.querySelector<HTMLSelectElement>('#budget')!;
+  const search = document.querySelector<HTMLInputElement>('#search')!;
+  const count = document.querySelector<HTMLElement>('#count')!;
+  const empty = document.querySelector<HTMLElement>('#empty')!;
+
+  let active = new URLSearchParams(location.search).get('kategori') || 'Semua';
+  if (!buttons.some((b) => b.dataset.filter === active)) active = 'Semua';
+
+  function apply() {
+    let n = 0;
+    const purposeVal = purpose.value;
+    const budgetVal = budget.value ? Number(budget.value) : null;
+    const q = search.value.toLowerCase().trim();
+
+    for (const i of items) {
+      const catMatch = active === 'Semua' || i.dataset.category === active;
+      const purposeMatch = !purposeVal || (i.dataset.purpose || '').split(',').includes(purposeVal);
+      const priceMatch = budgetVal === null || Number(i.dataset.price) <= budgetVal;
+      const nameMatch = (i.dataset.name || '').includes(q);
+      const show = catMatch && purposeMatch && priceMatch && nameMatch;
+      i.style.display = show ? '' : 'none';
+      if (show) n++;
+    }
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === active)));
+    count.textContent = n + ' koleksi';
+    empty.hidden = n !== 0;
+  }
+
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      active = b.dataset.filter!;
+      apply();
+    })
+  );
+  purpose.addEventListener('change', apply);
+  budget.addEventListener('change', apply);
+  search.addEventListener('input', apply);
+  apply();
+</script>

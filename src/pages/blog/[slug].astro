@@ -1,0 +1,177 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import ContactStrip from '../../components/ContactStrip.astro';
+import ArticleSummary from '../../components/ArticleSummary.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import CatalogRequest from '../../components/CatalogRequest.astro';
+import { articles, type Article } from '../../data/articles';
+import { products, productImage, productUrl, type Product } from '../../data/products';
+import { SITE, crumbs, rupiah, wa } from '../../data/site';
+
+export function getStaticPaths() {
+  return articles.map((a) => ({ params: { slug: a.slug }, props: { a } }));
+}
+
+const { a } = Astro.props as { a: Article };
+const url = '/blog/' + a.slug + '/';
+
+const slugify = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-');
+
+const tocItems = a.sections.slice(0, 10).map((s) => ({
+  id: slugify(s.h),
+  label: s.h
+}));
+
+const relatedProducts = a.relatedProductSlugs
+  .map((slug) => products.find((p) => p.slug === slug))
+  .filter((p): p is Product => Boolean(p));
+
+const otherArticles = articles.filter((x) => x.slug !== a.slug);
+
+const schema = [
+  crumbs([
+    { name: 'Blog', url: '/blog/' },
+    { name: a.title, url }
+  ]),
+  {
+    '@type': 'BlogPosting',
+    headline: a.title,
+    description: a.desc,
+    image: SITE.url + a.image,
+    datePublished: a.date,
+    dateModified: a.date,
+    author: { '@type': 'Organization', name: 'MahaRaya', url: SITE.url + '/tentang-kami/' },
+    publisher: { '@id': SITE.url + '/#business' },
+    mainEntityOfPage: SITE.url + url,
+    inLanguage: 'id-ID'
+  }
+];
+---
+<Base title={a.title + ' | MahaRaya'} description={a.desc} image={a.image} schema={schema} type="article">
+  <Breadcrumb items={[{ name: 'Blog', url: '/blog/' }, { name: a.title }]} />
+
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="max-w-3xl">
+        <p class="eyebrow">{a.topic} · 29 Desember 2026 · Tim MahaRaya</p>
+        <h1 class="display display-lg mt-4">{a.title}</h1>
+        <p class="body-copy mt-5">{a.desc}</p>
+      </div>
+
+      <div class="grid lg:grid-cols-[1fr_280px] gap-10 mt-8 items-start">
+        <article class="min-w-0">
+          <img
+            class="max-w-xl aspect-square object-cover bg-[#eee7da]"
+            src={a.image}
+            alt={a.title}
+            width="768"
+            height="768"
+          />
+
+          <ArticleSummary items={a.summary} />
+
+          <div class="lg:hidden">
+            <TableOfContents items={tocItems} />
+          </div>
+
+          <div class="article-content mt-6">
+            {a.sections.map((s) => (
+              <>
+                <h2 id={slugify(s.h)}>{s.h}</h2>
+                <p>{s.p}</p>
+              </>
+            ))}
+          </div>
+
+          {relatedProducts.length > 0 && (
+            <section class="mt-10 pt-8 border-t border-line">
+              <p class="eyebrow">Produk terkait yang bisa dipilih</p>
+              <h2 class="display display-md mt-2 mb-6">Pilihan set dari katalog 2027.</h2>
+              <div class="grid sm:grid-cols-2 gap-5">
+                {relatedProducts.map((p) => (
+                  <article class="info-card flex flex-col justify-between gap-4">
+                    <div>
+                      <a href={productUrl(p)} class="product-photo block mb-4">
+                        <img
+                          src={productImage(p)}
+                          alt={'Parcel Lebaran ' + p.name}
+                          width="768"
+                          height="768"
+                          loading="lazy"
+                        />
+                      </a>
+                      <p class="eyebrow">{p.category} · Kode {p.no}</p>
+                      <h3 class="product-name mt-2">
+                        <a href={productUrl(p)}>{p.name}</a>
+                      </h3>
+                      <p class="price mt-2">{p.early ? 'Mulai ' + rupiah(p.early) : rupiah(p.price)}</p>
+                      {p.early && (
+                        <p class="text-xs text-muted mt-0.5">Early bird (konfirmasi) · Season {rupiah(p.price)}</p>
+                      )}
+                      <p class="text-xs text-muted mt-2">{p.items.join(' · ')}</p>
+                    </div>
+                    <a class="btn btn-outline w-full text-center" href={productUrl(p) + '#kalkulator-harga'}>
+                      Lihat Detail &amp; Hitung Harga
+                    </a>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <div class="border-t border-line mt-10 pt-6">
+            <p class="text-xs font-bold uppercase tracking-wider text-ink mb-2">Sumber informasi</p>
+            <ul class="list-disc pl-5 text-sm text-muted space-y-1">
+              {a.sources.map((src) => (
+                <li>{src}</li>
+              ))}
+            </ul>
+
+            <div class="flex flex-wrap gap-3 mt-6">
+              <a class="btn" href="/koleksi/">Lihat koleksi parcel Lebaran</a>
+              <a class="btn btn-outline" href="/katalog/">Unduh katalog PDF</a>
+              <a
+                class="btn btn-outline"
+                href={wa(`Halo MahaRaya, saya membaca artikel "${a.title}" dan ingin meminta penawaran parcel Lebaran.`)}
+                target="_blank"
+                rel="noopener"
+              >
+                Minta Penawaran via WA
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-10">
+            <CatalogRequest id="minta-katalog" />
+          </div>
+
+          {otherArticles.length > 0 && (
+            <section class="mt-10 pt-8 border-t border-line">
+              <p class="eyebrow">Artikel terkait</p>
+              <div class="grid sm:grid-cols-2 gap-4 mt-4">
+                {otherArticles.map((oa) => (
+                  <a href={'/blog/' + oa.slug + '/'} class="info-card block hover:border-bronze">
+                    <p class="eyebrow">{oa.topic}</p>
+                    <p class="font-bold text-ink mt-2">{oa.title}</p>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+        </article>
+
+        <div class="hidden lg:block">
+          <TableOfContents items={tocItems} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ContactStrip />
+</Base>

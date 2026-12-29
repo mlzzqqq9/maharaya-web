@@ -1,0 +1,107 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "LocalBusiness",
+        "Store"
+      ],
+      "@id": "https://maharaya.web.id/#business",
+      "name": "MahaRaya",
+      "url": "https://maharaya.web.id",
+      "logo": "https://maharaya.web.id/images/maharaya-logo.png",
+      "image": "https://maharaya.web.id/images/collection-hero.webp",
+      "telephone": "+6282131087971",
+      "description": "Spesialis parcel Lebaran premium dari Malang untuk hadiah keluarga, karyawan, dan relasi bisnis.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Malang",
+        "addressRegion": "Jawa Timur",
+        "postalCode": "65111",
+        "addressCountry": "ID"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "Indonesia"
+      },
+      "priceRange": "Rp79.000–Rp689.000",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+6282131087971",
+        "contactType": "sales",
+        "availableLanguage": "Indonesian"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://maharaya.web.id/#website",
+      "name": "MahaRaya",
+      "url": "https://maharaya.web.id",
+      "inLanguage": "id-ID",
+      "publisher": {
+        "@id": "https://maharaya.web.id/#business"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://maharaya.web.id/koleksi/botanical-glass-treats/#page",
+      "url": "https://maharaya.web.id/koleksi/botanical-glass-treats/",
+      "name": "Botanical Glass & Treats – Parcel Lebaran 2027 | MahaRaya",
+      "description": "Kehangatan momen Lebaran dalam perpaduan gelas, matcha, dan cookies yang dikemas dengan anggun. Harga Rp99.000. Konsultasi parcel Lebaran dari Malang.",
+      "inLanguage": "id-ID",
+      "isPartOf": {
+        "@id": "https://maharaya.web.id/#website"
+      },
+      "about": {
+        "@id": "https://maharaya.web.id/#business"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Beranda",
+          "item": "https://maharaya.web.id/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Koleksi",
+          "item": "https://maharaya.web.id/koleksi/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Botanical Glass & Treats",
+          "item": "https://maharaya.web.id/koleksi/botanical-glass-treats/"
+        }
+      ]
+    },
+    {
+      "@type": "Product",
+      "@id": "https://maharaya.web.id/koleksi/botanical-glass-treats/#product",
+      "name": "Botanical Glass & Treats",
+      "description": "Kehangatan momen Lebaran dalam perpaduan gelas, matcha, dan cookies yang dikemas dengan anggun.",
+      "image": [
+        "https://maharaya.web.id/images/botanical-glass-treats.webp"
+      ],
+      "sku": "MR-01",
+      "brand": {
+        "@type": "Brand",
+        "name": "MahaRaya"
+      },
+      "category": "Parcel Lebaran Essential",
+      "offers": {
+        "@type": "Offer",
+        "price": 99000,
+        "priceCurrency": "IDR",
+        "url": "https://maharaya.web.id/koleksi/botanical-glass-treats/",
+        "seller": {
+          "@id": "https://maharaya.web.id/#business"
+        }
+      }
+    }
+  ]
+}

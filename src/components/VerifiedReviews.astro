@@ -1,0 +1,62 @@
+---
+import { getReviewsForProduct, getProductRatingSummary } from '../data/reviews';
+
+interface Props {
+  productSlug: string;
+  productName: string;
+}
+
+const { productSlug, productName } = Astro.props;
+const reviews = getReviewsForProduct(productSlug);
+const summary = getProductRatingSummary(productSlug);
+---
+<section id="ulasan" class="info-card">
+  <p class="eyebrow">Ulasan terverifikasi</p>
+  <h2 class="display display-md mt-2">Ulasan &amp; testimoni {productName}.</h2>
+
+  {reviews.length > 0 && summary.average !== null ? (
+    <div class="mt-5">
+      <div class="flex flex-wrap items-center gap-3 border-b border-line pb-4">
+        <div class="flex items-center gap-0.5 text-bronze" aria-label={`Rating ${summary.average} dari 5`}>
+          {[1, 2, 3, 4, 5].map((star) => (
+            <svg viewBox="0 0 20 20" fill={summary.average !== null && summary.average >= star - 0.3 ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5" class="w-5 h-5">
+              <path d="M10 1.8l2.5 5.1 5.6.8-4 3.9.9 5.6L10 14.6l-5 2.6.9-5.6-4-3.9 5.6-.8L10 1.8z" />
+            </svg>
+          ))}
+        </div>
+        <span class="text-2xl font-bold text-forest">{summary.average} / 5</span>
+        <span class="text-sm text-muted">Berdasarkan {summary.count} ulasan terverifikasi</span>
+      </div>
+      <div class="flex md:grid md:grid-cols-2 gap-4 mt-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar w-full pb-2 md:pb-0">
+        {reviews.map((r) => (
+          <blockquote class="border border-line bg-ivory p-5 flex flex-col justify-between gap-3 w-full min-w-full md:min-w-0 md:w-auto snap-center shrink-0 md:shrink overflow-hidden">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-0.5 text-bronze" aria-label={`Rating ${r.rating} dari 5`}>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <svg viewBox="0 0 20 20" fill={r.rating >= star ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5" class="w-4 h-4">
+                      <path d="M10 1.8l2.5 5.1 5.6.8-4 3.9.9 5.6L10 14.6l-5 2.6.9-5.6-4-3.9 5.6-.8L10 1.8z" />
+                    </svg>
+                  ))}
+                </div>
+                <span class="tag">Terverifikasi</span>
+              </div>
+              <p class="text-sm leading-7 text-ink">“{r.quote}”</p>
+            </div>
+            <footer class="text-xs text-muted border-t border-line pt-2.5">
+              <strong class="text-ink">{r.authorDisplay}</strong>
+              {r.organization ? `, ${r.organization}` : ''} · {r.sourceNote}{r.date ? ` (${r.date})` : ''}
+            </footer>
+          </blockquote>
+        ))}
+      </div>
+      {reviews.length > 1 && (
+        <p class="md:hidden text-xs text-muted mt-2.5 text-center">Geser untuk ulasan lainnya →</p>
+      )}
+    </div>
+  ) : (
+    <p class="body-copy mt-3">
+      Ulasan pelanggan terverifikasi untuk {productName} belum dipublikasikan. Kami hanya menampilkan ulasan dan rating dari dokumentasi pelanggan asli yang telah disetujui.
+    </p>
+  )}
+</section>

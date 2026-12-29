@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactStrip from '../components/ContactStrip.astro';
+import PageActions from '../components/PageActions.astro';
+import CatalogRequest from '../components/CatalogRequest.astro';
+import CorporateQuotation from '../components/CorporateQuotation.astro';
+import { products, productImage, productUrl } from '../data/products';
+import { SITE, crumbs, rupiah, wa } from '../data/site';
+---
+<Base
+  title="Katalog Parcel Lebaran 2027 dan Harga | MahaRaya"
+  description="Unduh katalog parcel Lebaran MahaRaya 2027. Daftar 11 set dengan harga resmi, isi bingkisan, pilihan kemasan, dan konsultasi pemesanan."
+  image="/images/cover-katalog.webp"
+  schema={[
+    crumbs([{ name: 'Katalog', url: '/katalog/' }]),
+    {
+      '@type': 'ItemList',
+      name: 'Daftar harga katalog 2027',
+      itemListElement: products.map((p, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: p.name,
+        url: SITE.url + productUrl(p)
+      }))
+    }
+  ]}
+>
+  <Breadcrumb items={[{ name: 'Katalog' }]} />
+
+  <PageHero
+    cover="/images/cover-katalog.webp"
+    coverAlt="Koleksi parcel Lebaran premium MahaRaya"
+    eyebrow="Katalog resmi 2027"
+    title="Lebaran Hampers Collection."
+    description="Sebelas koleksi, satu tujuan: merayakan hubungan yang berarti. Unduh katalog PDF untuk dibagikan ke keluarga atau tim pengadaan."
+  >
+    <div class="flex flex-wrap gap-3 mt-6">
+      <a class="btn" href="/katalog-lebaran-2027.pdf" download>Unduh katalog PDF</a>
+      <a class="btn btn-outline" href="/katalog-lebaran-2027.pdf" target="_blank" rel="noopener">Buka PDF</a>
+    </div>
+    <PageActions
+      primary={{ label: 'Minta Katalog PDF via WA', href: '#minta-katalog', outline: true }}
+      secondary={{ label: 'Minta Penawaran Resmi', href: '#penawaran-resmi', outline: true }}
+      align="left"
+    />
+  </PageHero>
+
+  <section class="section">
+    <div class="narrow">
+      <p class="eyebrow">Price list</p>
+      <h2 class="display display-lg mt-3 mb-8">Daftar harga koleksi.</h2>
+      <div class="divider">
+        {products.map((p) => (
+          <article class="catalog-row">
+            <a href={productUrl(p)}>
+              <img src={productImage(p)} width="92" height="92" loading="lazy" alt={p.name} />
+            </a>
+            <div>
+              <a href={productUrl(p)} class="product-name">{p.name}</a>
+              <p class="text-xs text-muted mt-2">{p.items.join(' · ')}</p>
+            </div>
+            <div class="catalog-price">
+              <p class="price">{rupiah(p.price)}</p>
+              {p.early && <p class="text-xs text-muted">Early bird {rupiah(p.early)}</p>}
+            </div>
+          </article>
+        ))}
+      </div>
+      <p class="body-copy mt-5">
+        Harga sesuai katalog. Ketentuan early bird dan penawaran jumlah besar dikonfirmasi kepada admin. Foto web diregenerasi dari gambar katalog sebagai ilustrasi representatif.
+      </p>
+      <a class="btn mt-6" href={wa('Halo MahaRaya, saya ingin konsultasi katalog parcel Lebaran 2027.')} target="_blank" rel="noopener">
+        Konsultasi katalog
+      </a>
+    </div>
+  </section>
+
+  <section class="section-sm bg-paper">
+    <div class="wrap grid lg:grid-cols-2 gap-6 items-start">
+      <CatalogRequest id="minta-katalog" showDirectPdf={true} />
+      <CorporateQuotation id="penawaran-resmi" />
+    </div>
+  </section>
+
+  <ContactStrip />
+</Base>

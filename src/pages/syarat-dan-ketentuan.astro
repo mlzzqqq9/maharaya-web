@@ -1,0 +1,78 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import ContactStrip from '../components/ContactStrip.astro';
+import { SITE, crumbs, wa } from '../data/site';
+
+const terms = [
+  {
+    title: '1. Ruang Lingkup & Katalog Resmi',
+    body: 'Seluruh informasi produk, nama set, isi bingkisan, kemasan, dan harga yang tercantum di website mengacu pada Katalog Lebaran Hampers Collection 2027 MahaRaya. Visual produk di website merupakan ilustrasi fotografi dari referensi katalog; detail warna, motif, serta penempatan bordir atau logo dapat mengikuti ketersediaan stok dan hasil konfirmasi bersama admin.'
+  },
+  {
+    title: '2. Harga Early Bird & Harga Season',
+    body: 'Tiga set pada kategori Essential (Botanical Glass & Treats, Jasmine Mug & Cookies, dan Samica Ceramic Duo) mencantumkan harga early bird dan harga season/standar. Masa berlaku harga early bird serta ketersediaan kuota dikonfirmasi langsung oleh admin sebelum pemesanan disepakati.'
+  },
+  {
+    title: '3. Simulasi Kalkulator & Penawaran Resmi',
+    body: 'Kalkulator estimasi harga parcel di website hanya berfungsi sebagai simulasi harga produk berdasarkan daftar katalog. Hasil simulasi belum mencakup biaya personalisasi, kemasan tambahan, biaya pengiriman, atau biaya produksi cepat (rush fee), serta bukan merupakan invoice, penawaran resmi, ataupun konfirmasi ketersediaan stok.'
+  },
+  {
+    title: '4. Estimasi Produksi & Opsi Rush',
+    body: `Estimasi waktu produksi normal adalah ${SITE.productionNormal}, sedangkan opsi produksi cepat (rush) adalah ${SITE.productionRush}. Perkiraan final berlaku setelah spesifikasi, stok, jumlah, desain, dan jadwal pesanan disetujui; hitungan hari kalender atau hari kerja dikonfirmasi oleh admin dan terpisah dari waktu perjalanan pengiriman.`
+  },
+  {
+    title: '5. Personalisasi & Pengadaan Corporate',
+    body: 'Permintaan personalisasi (seperti kartu ucapan khusus, custom logo, atau penyesuaian kemasan), persyaratan dokumen administrasi perusahaan/instansi, serta jadwal pembayaran dan serah terima disepakati secara tertulis melalui penawaran resmi bersama admin.'
+  },
+  {
+    title: '6. Pengiriman & Pengambilan Workshop',
+    body: `MahaRaya beroperasi dari Malang (${SITE.workshop}). Kelayakan pengiriman per set—terutama produk berbahan kaca, keramik, atau kemasan botol—pengemasan pelindung tambahan, dan tarif pengiriman ke kota tujuan dikonfirmasi terlebih dahulu sebelum pemesanan dikunci. Kunjungan atau pengambilan barang di workshop dilakukan sesuai janji temu pada jam layanan ${SITE.serviceHours}.`
+  }
+];
+
+const schema = [
+  crumbs([{ name: 'Syarat & Ketentuan', url: '/syarat-dan-ketentuan/' }])
+];
+---
+<Base
+  title="Syarat dan Ketentuan Pemesanan | MahaRaya"
+  description="Syarat dan ketentuan pemesanan parcel Lebaran MahaRaya 2027: harga katalog, early bird, estimasi produksi, personalisasi, dan konfirmasi pengiriman."
+  schema={schema}
+>
+  <Breadcrumb items={[{ name: 'Syarat & Ketentuan' }]} />
+
+  <section class="page-heading wrap">
+    <p class="eyebrow">Informasi Resmi</p>
+    <h1 class="display display-lg mt-3">Syarat dan Ketentuan.</h1>
+    <p class="body-copy max-w-2xl mx-auto mt-5">
+      Ketentuan umum pengadaan, harga katalog, estimasi produksi, dan koordinasi pengiriman parcel Lebaran MahaRaya 2027.
+    </p>
+  </section>
+
+  <section class="section-sm bg-paper">
+    <div class="narrow space-y-5">
+      {terms.map((t) => (
+        <article class="info-card">
+          <h2 class="display display-md">{t.title}</h2>
+          <p class="body-copy mt-3">{t.body}</p>
+        </article>
+      ))}
+
+      <div class="info-card bg-[#ede7da]">
+        <p class="eyebrow">Konfirmasi Admin</p>
+        <p class="body-copy mt-2 text-ink">
+          Untuk pertanyaan mengenai ketentuan pengadaan, rincian dokumen perusahaan, atau penjadwalan pesanan, hubungi admin resmi MahaRaya di {SITE.phoneDisplay} pada jam layanan {SITE.serviceHours}.
+        </p>
+        <div class="flex flex-wrap gap-3 mt-5">
+          <a class="btn" href={wa('Halo MahaRaya, saya ingin menanyakan syarat dan ketentuan pemesanan parcel Lebaran 2027.')} target="_blank" rel="noopener">
+            Hubungi Admin WhatsApp
+          </a>
+          <a class="btn btn-outline" href="/kontak/">Halaman Kontak</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ContactStrip />
+</Base>

@@ -1,0 +1,21 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  priority?: boolean;
+}
+const { src, alt, priority = false } = Astro.props;
+---
+<div class="wrap mb-2">
+  <div class="overflow-hidden bg-[#ede7da] border border-line aspect-[2/1] max-h-[400px]">
+    <img
+      src={src}
+      alt={alt}
+      width="1600"
+      height="800"
+      class="w-full h-full object-cover object-right"
+      fetchpriority={priority ? 'high' : undefined}
+      loading={priority ? 'eager' : 'lazy'}
+    />
+  </div>
+</div>

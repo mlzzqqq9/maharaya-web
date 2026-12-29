@@ -1,0 +1,23 @@
+---
+import type { Product } from '../data/products';
+import ProductCard from './ProductCard.astro';
+
+interface Props {
+  products: Product[];
+  heading?: string;
+}
+
+const { products, heading = 'Koleksi lainnya.' } = Astro.props;
+---
+{products.length > 0 && (
+  <section class="section bg-paper">
+    <div class="wrap">
+      <h2 class="display display-md mb-7">{heading}</h2>
+      <div class="product-grid">
+        {products.map((x) => (
+          <ProductCard p={x} />
+        ))}
+      </div>
+    </div>
+  </section>
+)}

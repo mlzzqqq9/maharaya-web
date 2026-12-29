@@ -1,0 +1,30 @@
+---
+import { faqs } from '../data/faq';
+const half = Math.ceil(faqs.length / 2);
+const leftFaqs = faqs.slice(0, half);
+const rightFaqs = faqs.slice(half);
+---
+<section class="section bg-paper" id="faq">
+  <div class="wrap">
+    <p class="eyebrow text-center">Pertanyaan umum</p>
+    <h2 class="display display-lg text-center mt-3 mb-9">Seputar parcel Lebaran.</h2>
+    <div class="grid md:grid-cols-2 gap-x-10 items-start">
+      <div class="divider">
+        {leftFaqs.map((f) => (
+          <details class="faq">
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+      <div class="divider">
+        {rightFaqs.map((f) => (
+          <details class="faq">
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,182 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHero from '../components/PageHero.astro';
+import PageActions from '../components/PageActions.astro';
+import ProductCard from '../components/ProductCard.astro';
+import PriceCalculator from '../components/PriceCalculator.astro';
+import ProductionInfo from '../components/ProductionInfo.astro';
+import CatalogRequest from '../components/CatalogRequest.astro';
+import CorporateQuotation from '../components/CorporateQuotation.astro';
+import ContactStrip from '../components/ContactStrip.astro';
+import { cities, type CityPage } from '../data/cities';
+import { products, type Product } from '../data/products';
+import { SITE, crumbs, wa } from '../data/site';
+
+export function getStaticPaths() {
+  return cities.map((city) => ({
+    params: { citySlug: city.slug },
+    props: { city }
+  }));
+}
+
+const { city } = Astro.props as { city: CityPage };
+const url = `/${city.slug}/`;
+
+const featuredProducts = city.featuredSlugs
+  .map((slug) => products.find((p) => p.slug === slug))
+  .filter((p): p is Product => Boolean(p));
+
+const schema = [
+  crumbs([{ name: `Parcel Lebaran ${city.label}`, url }]),
+  {
+    '@type': 'Service',
+    name: `Pengadaan & Konsultasi Parcel Lebaran ${city.name}`,
+    description: city.description,
+    provider: { '@id': SITE.url + '/#business' },
+    areaServed: { '@type': 'City', name: city.name }
+  },
+  {
+    '@type': 'FAQPage',
+    mainEntity: city.faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a }
+    }))
+  }
+];
+---
+<Base title={city.title} description={city.description} image="/images/cover-area-multi-kota.webp" schema={schema}>
+  <Breadcrumb items={[{ name: `Parcel Lebaran ${city.label}` }]} />
+
+  <PageHero
+    cover="/images/cover-area-multi-kota.webp"
+    coverAlt={`Pengemasan dan pengiriman parcel Lebaran tujuan ${city.label} dari MahaRaya Malang`}
+    eyebrow={`Area Layanan · ${city.regionLabel}`}
+    title={city.h1}
+    description={city.intro}
+  >
+    <PageActions
+      primary={{ label: 'Minta Katalog PDF', href: '#minta-katalog' }}
+      secondary={{ label: 'Minta Penawaran Resmi', href: '#penawaran-resmi', outline: true }}
+      align="left"
+    />
+  </PageHero>
+
+  <section class="section-sm bg-paper">
+    <div class="wrap">
+      <div class="max-w-3xl">
+        <p class="eyebrow">Kebutuhan pengadaan {city.label}</p>
+        <h2 class="display display-md mt-2">{city.angleTitle}</h2>
+        <p class="body-copy mt-4">{city.angleBody}</p>
+      </div>
+
+      <div class="mt-8">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <p class="eyebrow">Rekomendasi set katalog</p>
+            <h2 class="display display-md mt-1">Pilihan paket untuk tujuan {city.label}.</h2>
+          </div>
+          <a class="text-link" href="/koleksi/">Lihat semua 11 koleksi</a>
+        </div>
+        <div class="product-grid">
+          {featuredProducts.map((p) => (
+            <ProductCard p={p} />
+          ))}
+        </div>
+        <p class="text-xs text-muted mt-6 leading-6">
+          Seluruh 11 koleksi katalog MahaRaya dapat dikonsultasikan untuk pengiriman tujuan {city.name}. Kelayakan pengiriman setiap set—terutama produk berbahan kaca, keramik, atau kemasan botol—harus dikonfirmasi bersama admin sebelum pemesanan.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap space-y-8">
+      <PriceCalculator defaultCity={city.name} id="kalkulator-harga" />
+
+      <div class="grid md:grid-cols-2 gap-5">
+        <article class="info-card">
+          <p class="eyebrow">Panduan perusahaan &amp; instansi</p>
+          <h2 class="display display-md mt-2">Pengadaan corporate tujuan {city.label}.</h2>
+          <p class="body-copy mt-3">{city.guideCorporate}</p>
+        </article>
+        <article class="info-card">
+          <p class="eyebrow">Panduan personal</p>
+          <h2 class="display display-md mt-2">Bingkisan keluarga di {city.label}.</h2>
+          <p class="body-copy mt-3">{city.guidePersonal}</p>
+        </article>
+      </div>
+
+      <article class="info-card">
+        <p class="eyebrow">Koordinasi pengiriman</p>
+        <h2 class="display display-md mt-2">Prosedur pemesanan &amp; pengiriman ke {city.label}.</h2>
+        <p class="body-copy mt-3">{city.deliveryFocus}</p>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-5 pt-5 border-t border-line text-sm">
+          <div>
+            <p class="font-bold text-ink">1. Data penerima &amp; alamat</p>
+            <p class="text-muted mt-1">Siapkan jumlah set per alamat tujuan dan kontak PIC penerima di {city.name}.</p>
+          </div>
+          <div>
+            <p class="font-bold text-ink">2. Konfirmasi packing &amp; ongkir</p>
+            <p class="text-muted mt-1">Kebutuhan pengemasan tambahan dan biaya pengiriman dikonfirmasi sebelum pemesanan.</p>
+          </div>
+          <div>
+            <p class="font-bold text-ink">3. Tenggat &amp; jadwal produksi</p>
+            <p class="text-muted mt-1">Estimasi produksi 7–14 hari (normal) atau 3–7 hari (rush) terpisah dari waktu transit ke {city.name}.</p>
+          </div>
+        </div>
+      </article>
+
+      <ProductionInfo showDocs={true} />
+    </div>
+  </section>
+
+  <section class="section bg-paper">
+    <div class="narrow">
+      <p class="eyebrow text-center">Pertanyaan umum</p>
+      <h2 class="display display-md text-center mt-2 mb-8">FAQ Parcel Lebaran {city.label}.</h2>
+      <div class="divider">
+        {city.faqs.map((f) => (
+          <details class="faq">
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap space-y-6">
+      <div class="info-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <p class="eyebrow">Basis operasional</p>
+          <p class="font-bold text-lg text-ink mt-1">MahaRaya Malang · {SITE.workshop}</p>
+          <p class="text-sm text-muted mt-1">
+            Jam layanan {SITE.serviceHours} · WhatsApp {SITE.phoneDisplay}
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a class="btn btn-outline" href="/layanan/">Layanan Pengadaan</a>
+          <a class="btn btn-outline" href="/katalog/">Katalog PDF</a>
+          <a
+            class="btn"
+            href={wa(`Halo MahaRaya, saya ingin konsultasi pengadaan parcel Lebaran tujuan ${city.name}.`)}
+            target="_blank"
+            rel="noopener"
+          >
+            Konsultasi Tujuan {city.label}
+          </a>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6 items-start">
+        <CatalogRequest defaultCity={city.name} id="minta-katalog" />
+        <CorporateQuotation defaultCity={city.name} id="penawaran-resmi" />
+      </div>
+    </div>
+  </section>
+
+  <ContactStrip />
+</Base>

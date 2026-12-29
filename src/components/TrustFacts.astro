@@ -1,0 +1,37 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  variant?: 'strip' | 'grid';
+}
+const { variant = 'grid' } = Astro.props;
+
+const facts = [
+  { label: 'Pengalaman Tim', value: SITE.experienceYears, note: 'Di industri gifting & pengadaan parcel' },
+  { label: 'Klien Terlayani', value: SITE.clientCount, note: 'Perusahaan, instansi, dan organisasi' },
+  { label: 'Legalitas', value: 'Lengkap', note: 'Rincian dokumen dikonfirmasi saat pengadaan' },
+  { label: 'Workshop & Layanan', value: SITE.workshop, note: `Jam layanan ${SITE.serviceHours}` }
+];
+---
+{variant === 'strip' ? (
+  <div class="border-b border-line bg-paper">
+    <div class="wrap grid grid-cols-2 lg:grid-cols-4 gap-3 py-5 text-center text-sm">
+      {facts.map((f, i) => (
+        <div class={i > 0 ? 'lg:border-l border-line px-2' : 'px-2'}>
+          <span class="font-bold text-ink">{f.value}</span>
+          <span class="text-muted block text-xs mt-0.5">{f.label}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+) : (
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    {facts.map((f) => (
+      <div class="info-card">
+        <p class="eyebrow">{f.label}</p>
+        <p class="font-bold text-sm sm:text-lg text-ink mt-1.5 line-clamp-2">{f.value}</p>
+        <p class="text-xs text-muted leading-5 mt-1 line-clamp-2">{f.note}</p>
+      </div>
+    ))}
+  </div>
+)}

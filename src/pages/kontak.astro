@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHero from '../components/PageHero.astro';
+import PageActions from '../components/PageActions.astro';
+import ProductionInfo from '../components/ProductionInfo.astro';
+import CorporateQuotation from '../components/CorporateQuotation.astro';
+import CatalogRequest from '../components/CatalogRequest.astro';
+import { SITE, crumbs, wa } from '../data/site';
+
+const schema = [
+  crumbs([{ name: 'Kontak', url: '/kontak/' }]),
+  {
+    '@type': 'ContactPage',
+    name: 'Kontak Pemesanan Parcel Lebaran MahaRaya',
+    url: SITE.url + '/kontak/',
+    mainEntity: { '@id': SITE.url + '/#business' }
+  }
+];
+---
+<Base
+  title="Kontak Pemesanan Parcel Lebaran | MahaRaya Malang"
+  description="Konsultasikan pilihan set, jumlah parcel, personalisasi, dan estimasi pengadaan parcel Lebaran MahaRaya Malang via WhatsApp +62 821-3108-7971."
+  image="/images/cover-kontak.webp"
+  schema={schema}
+>
+  <Breadcrumb items={[{ name: 'Kontak' }]} />
+
+  <PageHero
+    cover="/images/cover-kontak.webp"
+    coverAlt="Layanan konsultasi pemesanan parcel Lebaran MahaRaya"
+    eyebrow="Layanan & Pengadaan"
+    title="Kontak Pemesanan Parcel Lebaran MahaRaya."
+    description="Konsultasikan pilihan set, jumlah parcel, kebutuhan personalisasi, serta estimasi pengadaan untuk keluarga, perusahaan, dan instansi."
+  >
+    <PageActions
+      primary={{ label: 'Konsultasi Pemesanan', href: wa('Halo MahaRaya, saya ingin konsultasi pemesanan parcel Lebaran 2027.'), target: '_blank' }}
+      secondary={{ label: 'Minta Penawaran Resmi', href: '#penawaran-resmi', outline: true }}
+      align="left"
+    />
+    <div class="flex flex-wrap gap-3 mt-3">
+      <a class="btn btn-outline" href="#minta-katalog">Minta Katalog PDF</a>
+      <a class="btn btn-outline" href="/koleksi/">Lihat Koleksi</a>
+    </div>
+  </PageHero>
+
+  <section class="section-sm bg-paper">
+    <div class="wrap grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="info-card">
+        <p class="eyebrow">WhatsApp Admin</p>
+        <p class="font-bold text-lg text-ink mt-2">
+          <a href={wa()} target="_blank" rel="noopener" class="hover:underline">{SITE.phoneDisplay}</a>
+        </p>
+        <p class="text-xs text-muted leading-5 mt-1.5 line-clamp-2">Kanal resmi konsultasi, katalog PDF, dan pengajuan penawaran.</p>
+      </div>
+      <div class="info-card">
+        <p class="eyebrow">Jam Layanan</p>
+        <p class="font-bold text-base sm:text-lg text-ink mt-2">{SITE.serviceHours}</p>
+        <p class="text-xs text-muted leading-5 mt-1.5 line-clamp-2">{SITE.serviceHoursNote}</p>
+      </div>
+      <div class="info-card">
+        <p class="eyebrow">Workshop</p>
+        <p class="font-bold text-base sm:text-lg text-ink mt-2">{SITE.workshop}</p>
+        <p class="text-xs text-muted leading-5 mt-1.5 line-clamp-2">Koordinat: {SITE.geo.latitude}, {SITE.geo.longitude} ({SITE.geo.dms}). Alamat detail &amp; jadwal kunjungan dikonfirmasi admin.</p>
+      </div>
+      <div class="info-card">
+        <p class="eyebrow">Kota Basis</p>
+        <p class="font-bold text-base sm:text-lg text-ink mt-2">{SITE.locality}, {SITE.region} {SITE.postalCode}</p>
+        <p class="text-xs text-muted leading-5 mt-1.5 line-clamp-2">Melayani konsultasi pengadaan Malang Raya dan pengiriman ke berbagai kota.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap space-y-8">
+      <ProductionInfo showDocs={true} />
+
+      <div class="grid lg:grid-cols-2 gap-6 items-start">
+        <CorporateQuotation id="penawaran-resmi" />
+        <CatalogRequest id="minta-katalog" />
+      </div>
+    </div>
+  </section>
+</Base>

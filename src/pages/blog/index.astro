@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import PageHero from '../../components/PageHero.astro';
+import ContactStrip from '../../components/ContactStrip.astro';
+import { articles } from '../../data/articles';
+import { SITE, crumbs } from '../../data/site';
+
+const topics = ['Semua', ...Array.from(new Set(articles.map((a) => a.topic)))];
+---
+<Base
+  title="Inspirasi dan Panduan Parcel Lebaran | Blog MahaRaya"
+  description="Artikel MahaRaya tentang memilih parcel Lebaran, bingkisan corporate, anggaran, dan hadiah ibadah yang sesuai kebutuhan penerima."
+  image="/images/cover-blog.webp"
+  schema={[
+    crumbs([{ name: 'Blog', url: '/blog/' }]),
+    {
+      '@type': 'Blog',
+      name: 'Inspirasi MahaRaya',
+      url: SITE.url + '/blog/',
+      publisher: { '@id': SITE.url + '/#business' }
+    }
+  ]}
+>
+  <Breadcrumb items={[{ name: 'Blog' }]} />
+
+  <PageHero
+    cover="/images/cover-blog.webp"
+    coverAlt="Inspirasi sajian dan bingkisan parcel Lebaran MahaRaya"
+    eyebrow="The journal"
+    title="Inspirasi untuk hari raya."
+    description="Panduan memilih parcel Lebaran untuk keluarga, sahabat, dan relasi perusahaan."
+  />
+
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="filterbar border-y border-line py-4 mb-8" aria-label="Navigasi topik artikel">
+        {topics.map((t, i) => (
+          <button class="pill" type="button" data-topic-filter={t} aria-pressed={i === 0 ? 'true' : 'false'}>
+            {t}
+          </button>
+        ))}
+      </div>
+
+      <div class="grid gap-7 md:grid-cols-3" id="blog-grid">
+        {articles.map((a) => (
+          <article data-topic={a.topic}>
+            <a href={'/blog/' + a.slug + '/'} class="product-photo block">
+              <img src={a.image} alt={a.title} width="768" height="768" loading="lazy" />
+            </a>
+            <p class="eyebrow mt-5">{a.topic} · {a.date}</p>
+            <h2 class="product-name mt-3">
+              <a href={'/blog/' + a.slug + '/'}>{a.title}</a>
+            </h2>
+            <p class="body-copy mt-2 line-clamp-3">{a.desc}</p>
+            <a class="text-link mt-4" href={'/blog/' + a.slug + '/'}>Baca artikel</a>
+          </article>
+        ))}
+      </div>
+
+      <div class="mt-10 pt-6 border-t border-line flex flex-wrap gap-3 items-center justify-between">
+        <p class="text-sm text-muted">Ingin langsung membandingkan harga dan isi 11 set katalog 2027?</p>
+        <div class="flex flex-wrap gap-3">
+          <a class="btn btn-outline" href="/koleksi/">Jelajahi Koleksi</a>
+          <a class="btn" href="/katalog/">Lihat Katalog PDF</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ContactStrip />
+</Base>
+
+<script>
+  const topicBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-topic-filter]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('#blog-grid > article')];
+  let activeTopic = 'Semua';
+
+  topicBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeTopic = btn.dataset.topicFilter || 'Semua';
+      topicBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.topicFilter === activeTopic)));
+      cards.forEach((card) => {
+        card.style.display = activeTopic === 'Semua' || card.dataset.topic === activeTopic ? '' : 'none';
+      });
+    });
+  });
+</script>

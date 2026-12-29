@@ -1,0 +1,29 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  showDocs?: boolean;
+}
+const { showDocs = true } = Astro.props;
+---
+<div class="grid md:grid-cols-2 gap-5">
+  <div class="info-card">
+    <p class="eyebrow">Estimasi produksi</p>
+    <h3 class="display display-md mt-2">Jadwal normal &amp; opsi cepat.</h3>
+    <ul class="mt-4 space-y-3 text-sm leading-7 text-muted">
+      <li><strong class="text-ink">Produksi normal:</strong> estimasi {SITE.productionNormal}.</li>
+      <li><strong class="text-ink">Produksi cepat (rush):</strong> estimasi {SITE.productionRush}.</li>
+    </ul>
+    <p class="text-xs text-muted leading-6 mt-4">{SITE.productionNote}</p>
+  </div>
+  {showDocs && (
+    <div class="info-card">
+      <p class="eyebrow">Administrasi pengadaan</p>
+      <h3 class="display display-md mt-2">Dokumen &amp; legalitas.</h3>
+      <p class="body-copy mt-4">{SITE.legality}</p>
+      <p class="text-sm text-muted leading-7 mt-3">
+        Penawaran resmi, persyaratan administrasi perusahaan atau instansi, serta rincian pesanan dapat dikonsultasikan langsung dengan admin sesuai kebutuhan pengadaan.
+      </p>
+    </div>
+  )}
+</div>

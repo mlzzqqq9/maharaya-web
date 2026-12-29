@@ -1,0 +1,225 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductCard from '../components/ProductCard.astro';
+import FAQ from '../components/FAQ.astro';
+import ContactStrip from '../components/ContactStrip.astro';
+import TrustFacts from '../components/TrustFacts.astro';
+import PriceCalculator from '../components/PriceCalculator.astro';
+import TestimonialSection from '../components/TestimonialSection.astro';
+import { products, productUrl } from '../data/products';
+import { faqSchema } from '../data/faq';
+import { SITE, wa } from '../data/site';
+
+const featured = [products[0], products[4], products[10]];
+const homeServices = [
+  {
+    title: 'Parcel Perusahaan',
+    desc: 'Pilihan bingkisan karyawan, mitra bisnis, dan direksi sesuai anggaran.',
+    href: '/layanan/#parcel-karyawan'
+  },
+  {
+    title: 'Custom Logo & Kartu',
+    desc: 'Konsultasi logo, sleeve, dan greeting card perusahaan sesuai set.',
+    href: '/layanan/#custom-branding'
+  },
+  {
+    title: 'Pengadaan Bulk',
+    desc: 'Penawaran resmi tertulis dengan koordinasi jadwal produksi 7–14 hari.',
+    href: '/layanan/#pengadaan-institusi'
+  },
+  {
+    title: 'Kirim Multi-Kota',
+    desc: 'Koordinasi pengiriman ke berbagai kota tujuan dari workshop Malang.',
+    href: '/layanan/#pengiriman-multi-kota'
+  }
+];
+
+const schema = [
+  faqSchema,
+  {
+    '@type': 'ItemList',
+    name: 'Koleksi parcel Lebaran 2027',
+    itemListElement: products.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: p.name,
+      url: SITE.url + productUrl(p)
+    }))
+  }
+];
+---
+<Base
+  title="Parcel Lebaran Premium 2027 di Malang | MahaRaya"
+  description="Koleksi parcel Lebaran 2027 MahaRaya mulai Rp79.000. Pilihan bingkisan makanan, keramik, ibadah, dan corporate gift dari Malang. Konsultasi sekarang."
+  image="/images/cover-beranda.webp"
+  schema={schema}
+>
+  <section class="relative overflow-hidden bg-[#ede7da] border-b border-line">
+    <img
+      src="/images/cover-beranda.webp"
+      width="1600"
+      height="800"
+      alt="Koleksi parcel Lebaran MahaRaya, bingkisan premium dalam kemasan elegan"
+      fetchpriority="high"
+      class="absolute inset-0 w-full h-full object-cover object-right pointer-events-none select-none"
+    />
+    <div
+      class="hidden md:block absolute inset-0 pointer-events-none"
+      style="background: linear-gradient(90deg, rgba(249,247,242,0.95) 0%, rgba(249,247,242,0.84) 44%, rgba(249,247,242,0.12) 100%);"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="md:hidden absolute inset-0 pointer-events-none"
+      style="background: linear-gradient(180deg, rgba(249,247,242,0.88) 0%, rgba(249,247,242,0.72) 60%, rgba(249,247,242,0.48) 100%);"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative z-10 wrap py-12 md:py-24 lg:py-28">
+      <div class="max-w-lg">
+        <p class="eyebrow">Lebaran Collection 2027</p>
+        <h1 class="display display-xl mt-3">Parcel Lebaran <span class="block text-bronze">bermakna.</span></h1>
+        <p class="body-copy max-w-md mt-5 text-ink/90">
+          Merayakan momen, memuliakan hubungan. Bingkisan Lebaran premium untuk keluarga, sahabat, dan relasi bisnis.
+        </p>
+        <div class="flex flex-wrap gap-3 mt-7">
+          <a class="btn" href="/koleksi/">Jelajahi koleksi</a>
+          <a class="btn btn-outline bg-ivory/80" href="/katalog/">Lihat katalog</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="border-b border-line bg-paper">
+    <div class="wrap grid grid-cols-1 sm:grid-cols-3 gap-3 py-5 text-center text-sm">
+      <span>11 koleksi pilihan</span>
+      <span class="sm:border-x border-line">Mulai Rp79.000</span>
+      <span>Malang · Pemesanan corporate</span>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="flex justify-between items-end gap-5 mb-8">
+        <div>
+          <p class="eyebrow">Koleksi pilihan</p>
+          <h2 class="display display-lg mt-3">Hadiah yang berkesan.</h2>
+        </div>
+        <a class="text-link hidden sm:block" href="/koleksi/">Semua koleksi</a>
+      </div>
+      <div class="product-grid">
+        {featured.map((p) => (
+          <ProductCard p={p} />
+        ))}
+      </div>
+      <a class="btn btn-outline mt-8" href="/koleksi/">Lihat semua 11 koleksi</a>
+    </div>
+  </section>
+
+  <section class="feature-grid">
+    <div class="feature-img">
+      <img
+        src="/images/royal-tea-collection.webp"
+        width="768"
+        height="768"
+        loading="lazy"
+        alt="Royal Tea Collection untuk parcel Lebaran perusahaan"
+      />
+    </div>
+    <div class="feature-copy">
+      <p class="eyebrow">Corporate gifting</p>
+      <h2 class="display display-lg">Sebuah apresiasi yang berarti.</h2>
+      <p class="body-copy">
+        Rancang bingkisan untuk karyawan, direksi, pelanggan, dan mitra bisnis. Diskusikan personalisasi logo, anggaran, serta kebutuhan pengadaan dengan tim MahaRaya.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a class="btn" href="/layanan/">Solusi untuk perusahaan</a>
+        <a class="btn btn-outline" href="/kontak/#penawaran-resmi">Minta penawaran resmi</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-paper">
+    <div class="wrap">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+        <div>
+          <p class="eyebrow">Layanan MahaRaya</p>
+          <h2 class="display display-lg mt-2">Solusi pengadaan untuk setiap kebutuhan.</h2>
+        </div>
+        <a class="text-link" href="/layanan/">Lihat semua layanan</a>
+      </div>
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        {homeServices.map((s) => (
+          <a href={s.href} class="info-card block hover:border-bronze flex flex-col justify-between gap-2.5">
+            <div>
+              <h3 class="display display-md">{s.title}</h3>
+              <p class="body-copy mt-1.5 line-clamp-2">{s.desc}</p>
+            </div>
+            <span class="text-link self-start text-xs">Pelajari</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm">
+    <div class="wrap">
+      <div class="max-w-2xl mb-7">
+        <p class="eyebrow">Kredibilitas pengadaan</p>
+        <h2 class="display display-md mt-2">Mitra pengadaan parcel Lebaran terpercaya.</h2>
+      </div>
+      <TrustFacts />
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a class="btn" href="/katalog/#minta-katalog">Minta Katalog PDF</a>
+        <a
+          class="btn btn-outline"
+          href={wa('Halo MahaRaya, saya ingin berkonsultasi mengenai pengadaan parcel Lebaran corporate.')}
+          target="_blank"
+          rel="noopener"
+        >
+          Konsultasi Pengadaan
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm bg-paper">
+    <div class="wrap">
+      <PriceCalculator id="kalkulator-beranda" />
+    </div>
+  </section>
+
+  <TestimonialSection />
+
+  <section class="section bg-paper">
+    <div class="wrap">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Pilih sesuai kebutuhan</p>
+        <h2 class="display display-lg mt-3">Lebaran dalam tiga cerita.</h2>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5 mt-9">
+        {[
+          { name: 'Essential', d: 'Hadiah ringkas dan fungsional.', p: products[1] },
+          { name: 'Signature', d: 'Sajian dan homeware dalam kemasan premium.', p: products[7] },
+          { name: 'Ibadah', d: 'Bingkisan untuk momen ibadah.', p: products[8] }
+        ].map((c) => (
+          <a href={'/koleksi/?kategori=' + c.name} class="block">
+            <div class="product-photo">
+              <img
+                src={'/images/' + c.p.slug + '.webp'}
+                alt={'Koleksi parcel Lebaran ' + c.name}
+                loading="lazy"
+                width="768"
+                height="768"
+              />
+            </div>
+            <h3 class="product-name mt-3 sm:mt-4">{c.name}</h3>
+            <p class="body-copy mt-1.5 sm:mt-2 line-clamp-2">{c.d}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <FAQ />
+  <ContactStrip />
+</Base>

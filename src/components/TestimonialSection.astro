@@ -1,0 +1,104 @@
+---
+import { verifiedReviews } from '../data/reviews';
+import { products, productUrl } from '../data/products';
+import { SITE, wa } from '../data/site';
+
+const avgRating =
+  verifiedReviews.length > 0
+    ? (verifiedReviews.reduce((sum, r) => sum + r.rating, 0) / verifiedReviews.length).toFixed(1)
+    : null;
+---
+<section id="testimoni" class="section">
+  <div class="wrap">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div>
+        <p class="eyebrow">Kepercayaan &amp; Testimoni</p>
+        <h2 class="display display-lg mt-2">Pengalaman klien bersama MahaRaya.</h2>
+        {avgRating && (
+          <div class="flex flex-wrap items-center gap-2.5 mt-3">
+            <div class="flex items-center gap-0.5 text-bronze" aria-label={`Rata-rata rating ${avgRating} dari 5`}>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <svg viewBox="0 0 20 20" fill={Number(avgRating) >= star - 0.3 ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5" class="w-4 h-4">
+                  <path d="M10 1.8l2.5 5.1 5.6.8-4 3.9.9 5.6L10 14.6l-5 2.6.9-5.6-4-3.9 5.6-.8L10 1.8z" />
+                </svg>
+              ))}
+            </div>
+            <span class="text-sm font-bold text-ink">{avgRating}/5</span>
+            <span class="text-xs text-muted">dari {verifiedReviews.length} ulasan klien terverifikasi</span>
+          </div>
+        )}
+      </div>
+      <a
+        class="text-link"
+        href={wa('Halo MahaRaya, saya ingin berkonsultasi dan melihat referensi pengadaan parcel Lebaran.')}
+        target="_blank"
+        rel="noopener"
+      >
+        Konsultasi pengadaan
+      </a>
+    </div>
+
+    {verifiedReviews.length > 0 ? (
+      <>
+      <div class="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar w-full pb-2 md:pb-0">
+        {verifiedReviews.slice(0, 6).map((r) => {
+          const prod = products.find((p) => p.slug === r.productSlug);
+          return (
+            <blockquote class="info-card flex flex-col justify-between gap-4 w-full min-w-full md:min-w-0 md:w-auto snap-center shrink-0 md:shrink overflow-hidden">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-0.5 text-bronze" aria-label={`Rating ${r.rating} dari 5`}>
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <svg viewBox="0 0 20 20" fill={r.rating >= star ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.5" class="w-4 h-4">
+                        <path d="M10 1.8l2.5 5.1 5.6.8-4 3.9.9 5.6L10 14.6l-5 2.6.9-5.6-4-3.9 5.6-.8L10 1.8z" />
+                      </svg>
+                    ))}
+                  </div>
+                  <span class="tag">Klien Terverifikasi</span>
+                </div>
+                <p class="text-sm leading-7 text-ink line-clamp-4">“{r.quote}”</p>
+              </div>
+              <footer class="text-xs text-muted border-t border-line pt-3 space-y-1">
+                <p class="font-bold text-ink">{r.authorDisplay}{r.organization ? ` · ${r.organization}` : ''}</p>
+                {prod && (
+                  <p>
+                    Paket: <a href={productUrl(prod)} class="underline hover:text-forest">{prod.name}</a>
+                  </p>
+                )}
+                <p>{r.sourceNote}{r.date ? ` · ${r.date}` : ''}</p>
+              </footer>
+            </blockquote>
+          );
+        })}
+      </div>
+      {verifiedReviews.length > 1 && (
+        <p class="md:hidden text-xs text-muted mt-2.5 text-center">Geser untuk ulasan lainnya →</p>
+      )}
+      </>
+    ) : (
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
+        <div class="info-card">
+          <p class="eyebrow">Rekam Jejak</p>
+          <p class="font-bold text-base sm:text-lg text-ink mt-2">{SITE.clientCount}</p>
+          <p class="body-copy mt-2 line-clamp-2 sm:line-clamp-3">
+            Telah melayani pengadaan bingkisan Lebaran untuk perusahaan swasta, instansi, dan organisasi.
+          </p>
+        </div>
+        <div class="info-card">
+          <p class="eyebrow">Pengalaman Tim</p>
+          <p class="font-bold text-base sm:text-lg text-ink mt-2">{SITE.experienceYears}</p>
+          <p class="body-copy mt-2 line-clamp-2 sm:line-clamp-3">
+            Koordinasi spesifikasi, pengemasan, personalisasi, dan jadwal pengadaan yang terstruktur.
+          </p>
+        </div>
+        <div class="info-card col-span-2 lg:col-span-1">
+          <p class="eyebrow">Ulasan Terverifikasi</p>
+          <p class="font-bold text-base sm:text-lg text-ink mt-2">Menunggu Data Terverifikasi</p>
+          <p class="body-copy mt-2 line-clamp-2 sm:line-clamp-3">
+            Rating bintang dan kutipan klien hanya ditampilkan dari ulasan asli yang sudah disetujui pemilik di data ulasan.
+          </p>
+        </div>
+      </div>
+    )}
+  </div>
+</section>

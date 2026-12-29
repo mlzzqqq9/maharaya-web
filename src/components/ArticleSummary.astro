@@ -1,0 +1,17 @@
+---
+interface Props {
+  items: string[];
+}
+
+const { items } = Astro.props;
+---
+{items.length > 0 && (
+  <aside class="info-card my-7 bg-[#ede7da]/55" aria-label="Ringkasan inti artikel">
+    <p class="eyebrow">Ringkasan inti</p>
+    <ul class="mt-3 list-disc pl-5 space-y-2 text-sm leading-7 text-ink">
+      {items.slice(0, 5).map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  </aside>
+)}

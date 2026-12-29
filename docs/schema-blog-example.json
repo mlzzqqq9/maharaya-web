@@ -1,0 +1,101 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "LocalBusiness",
+        "Store"
+      ],
+      "@id": "https://maharaya.web.id/#business",
+      "name": "MahaRaya",
+      "url": "https://maharaya.web.id",
+      "logo": "https://maharaya.web.id/images/maharaya-logo.png",
+      "image": "https://maharaya.web.id/images/collection-hero.webp",
+      "telephone": "+6282131087971",
+      "description": "Spesialis parcel Lebaran premium dari Malang untuk hadiah keluarga, karyawan, dan relasi bisnis.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Malang",
+        "addressRegion": "Jawa Timur",
+        "postalCode": "65111",
+        "addressCountry": "ID"
+      },
+      "areaServed": {
+        "@type": "Country",
+        "name": "Indonesia"
+      },
+      "priceRange": "Rp79.000–Rp689.000",
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "telephone": "+6282131087971",
+        "contactType": "sales",
+        "availableLanguage": "Indonesian"
+      }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://maharaya.web.id/#website",
+      "name": "MahaRaya",
+      "url": "https://maharaya.web.id",
+      "inLanguage": "id-ID",
+      "publisher": {
+        "@id": "https://maharaya.web.id/#business"
+      }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://maharaya.web.id/blog/parcel-lebaran-100-ribu/#page",
+      "url": "https://maharaya.web.id/blog/parcel-lebaran-100-ribu/",
+      "name": "Pilihan Parcel Lebaran Sekitar Rp100 Ribu | MahaRaya",
+      "description": "Membandingkan isi paket katalog yang mendekati anggaran Rp100.000 tanpa mengabaikan kualitas.",
+      "inLanguage": "id-ID",
+      "isPartOf": {
+        "@id": "https://maharaya.web.id/#website"
+      },
+      "about": {
+        "@id": "https://maharaya.web.id/#business"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Beranda",
+          "item": "https://maharaya.web.id/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Blog",
+          "item": "https://maharaya.web.id/blog/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Pilihan Parcel Lebaran Sekitar Rp100 Ribu",
+          "item": "https://maharaya.web.id/blog/parcel-lebaran-100-ribu/"
+        }
+      ]
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Pilihan Parcel Lebaran Sekitar Rp100 Ribu",
+      "description": "Membandingkan isi paket katalog yang mendekati anggaran Rp100.000 tanpa mengabaikan kualitas.",
+      "image": "https://maharaya.web.id/images/botanical-glass-treats.webp",
+      "datePublished": "2026-12-29",
+      "dateModified": "2026-12-29",
+      "author": {
+        "@type": "Organization",
+        "name": "MahaRaya",
+        "url": "https://maharaya.web.id/tentang-kami/"
+      },
+      "publisher": {
+        "@id": "https://maharaya.web.id/#business"
+      },
+      "mainEntityOfPage": "https://maharaya.web.id/blog/parcel-lebaran-100-ribu/",
+      "inLanguage": "id-ID"
+    }
+  ]
+}

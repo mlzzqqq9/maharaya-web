@@ -1,0 +1,42 @@
+---
+import type { Product } from '../data/products';
+import type { ProductDetailContent } from '../data/productContent';
+import { rupiah } from '../data/site';
+
+interface Props {
+  product: Product;
+  content: ProductDetailContent;
+}
+
+const { product, content } = Astro.props;
+
+const rows = [
+  { label: 'Nama set', value: product.name },
+  { label: 'Kode katalog', value: `MR-${product.no} (Halaman ${product.page})` },
+  { label: 'Kategori', value: product.category },
+  { label: 'Isi set', value: product.items.join(', ') },
+  { label: 'Kemasan', value: product.packaging ?? 'Konfirmasi admin' },
+  { label: 'Harga season / standar', value: `${rupiah(product.price)} per set` },
+  ...(product.early
+    ? [{ label: 'Harga early bird', value: `${rupiah(product.early)} per set (konfirmasi masa berlaku)` }]
+    : []),
+  { label: 'Rekomendasi penerima', value: content.recommendedRecipients.join(', ') },
+  { label: 'Catatan stok & motif', value: product.note ?? 'Spesifikasi final dan ketersediaan dikonfirmasi admin.' }
+];
+---
+<section class="info-card">
+  <p class="eyebrow">Spesifikasi resmi</p>
+  <h2 class="display display-md mt-2 mb-6">Tabel spesifikasi {product.name}.</h2>
+
+  <dl class="divide-y divide-line border-y border-line">
+    {rows.map((r) => (
+      <div class="py-3.5 grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-1.5 sm:gap-4 text-sm">
+        <dt class="font-bold text-ink">{r.label}</dt>
+        <dd class="text-muted leading-6">{r.value}</dd>
+      </div>
+    ))}
+  </dl>
+  <p class="text-xs text-muted leading-6 mt-4">
+    Detail ukuran, kapasitas, berat, atau varian kemasan di luar data katalog dikonfirmasi melalui admin sebelum pemesanan.
+  </p>
+</section>

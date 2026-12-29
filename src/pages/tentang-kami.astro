@@ -1,0 +1,157 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactStrip from '../components/ContactStrip.astro';
+import PageActions from '../components/PageActions.astro';
+import TrustFacts from '../components/TrustFacts.astro';
+import CatalogRequest from '../components/CatalogRequest.astro';
+import CorporateQuotation from '../components/CorporateQuotation.astro';
+import { SITE, crumbs, wa } from '../data/site';
+
+const missions = [
+  'Menghadirkan pilihan parcel Lebaran dengan isi, kemasan, dan presentasi yang relevan bagi penerima.',
+  'Membantu perusahaan menentukan paket berdasarkan anggaran, jumlah, dan tujuan pemberian.',
+  'Menjaga keterbukaan informasi terkait spesifikasi, harga, personalisasi, dan estimasi pengadaan.',
+  'Mengutamakan komunikasi yang jelas serta koordinasi yang bertanggung jawab dari konsultasi hingga penyelesaian pesanan.',
+  'Mengembangkan pilihan bingkisan yang memadukan nilai hari raya dan kebutuhan gifting modern.'
+];
+
+const values = [
+  { name: 'Integritas', desc: 'Menyampaikan informasi produk, harga, dan ketentuan secara jujur sesuai kesepakatan.' },
+  { name: 'Kualitas', desc: 'Memperhatikan kesesuaian isi set, kemasan, detail, dan spesifikasi yang disetujui.' },
+  { name: 'Profesionalisme', desc: 'Mengutamakan komunikasi jelas, dokumentasi penawaran, dan koordinasi pengadaan.' },
+  { name: 'Kepedulian', desc: 'Memahami karakter penerima serta makna pemberian di hari raya.' },
+  { name: 'Tanggung jawab', desc: 'Mengelola kebutuhan dan kendala pesanan secara terbuka kepada pelanggan.' }
+];
+---
+<Base
+  title="Tentang MahaRaya | Spesialis Parcel Lebaran Malang"
+  description="MahaRaya adalah brand bingkisan Lebaran berbasis Malang, Jawa Timur 65111, dengan pengalaman 8 tahun dan 200+ klien institusi serta korporasi."
+  image="/images/cover-tentang-kami.webp"
+  schema={[
+    crumbs([{ name: 'Tentang Kami', url: '/tentang-kami/' }]),
+    {
+      '@type': 'AboutPage',
+      name: 'Tentang MahaRaya',
+      url: SITE.url + '/tentang-kami/',
+      mainEntity: { '@id': SITE.url + '/#business' }
+    }
+  ]}
+>
+  <Breadcrumb items={[{ name: 'Tentang Kami' }]} />
+
+  <PageHero
+    cover="/images/cover-tentang-kami.webp"
+    coverAlt="Tim workshop MahaRaya menyiapkan parcel Lebaran"
+    eyebrow="A note from MahaRaya"
+    title="Setiap bingkisan, sebuah makna."
+    description="Merayakan momen, memuliakan hubungan."
+  >
+    <PageActions
+      primary={{ label: 'Minta Katalog PDF', href: '#minta-katalog' }}
+      secondary={{ label: 'Minta Penawaran Resmi', href: '#penawaran-resmi', outline: true }}
+      align="left"
+    />
+  </PageHero>
+
+  <section class="section-sm">
+    <div class="wrap feature-grid">
+      <div class="feature-img">
+        <img src="/images/signature-home-treats.webp" alt="Signature Home & Treats, koleksi parcel Lebaran MahaRaya" width="768" height="768" />
+      </div>
+      <div class="bg-[#e9e2d5] p-8 md:p-14 flex flex-col justify-center gap-5">
+        <h2 class="display display-lg">Hadiah yang menyampaikan rasa.</h2>
+        <p class="body-copy">
+          Lebaran adalah waktu untuk kembali mendekat, menyampaikan terima kasih, dan merayakan hubungan yang berarti. MahaRaya menghadirkan pilihan bingkisan bernuansa hangat, elegan, dan penuh perhatian untuk keluarga, sahabat, rekan kerja, hingga relasi bisnis.
+        </p>
+        <p class="body-copy">Karena pemberian bukan hanya tentang apa yang ada di dalamnya, melainkan juga rasa yang menyertainya.</p>
+        <a href="/koleksi/" class="text-link self-start">Jelajahi koleksi</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-paper">
+    <div class="wrap">
+      <div class="max-w-3xl">
+        <p class="eyebrow">Profil MahaRaya</p>
+        <h2 class="display display-lg mt-3">Spesialis parcel Lebaran untuk hubungan yang bernilai.</h2>
+        <p class="body-copy mt-5">
+          MahaRaya merupakan brand bingkisan Lebaran berbasis di Malang yang menghadirkan pilihan parcel premium untuk kebutuhan personal, perusahaan, dan institusi. Dengan pengalaman tim dalam industri gifting selama 8 tahun dan telah melayani 200+ klien institusi serta korporasi, kami memahami pentingnya kesesuaian produk, presentasi kemasan, spesifikasi, dan koordinasi dalam proses pengadaan.
+        </p>
+      </div>
+      <div class="mt-8">
+        <TrustFacts />
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap grid md:grid-cols-2 gap-8 items-start">
+      <div class="info-card">
+        <p class="eyebrow">Arah &amp; tujuan</p>
+        <h2 class="display display-md mt-2">Visi kami</h2>
+        <p class="body-copy mt-4">
+          Menjadi mitra pilihan untuk pengadaan parcel Lebaran yang menghadirkan bingkisan bermakna, berkualitas, dan sesuai kebutuhan perusahaan maupun keluarga di Indonesia.
+        </p>
+      </div>
+      <div class="info-card">
+        <p class="eyebrow">Komitmen layanan</p>
+        <h2 class="display display-md mt-2">Misi kami</h2>
+        <ul class="mt-4 list-disc pl-5 space-y-2.5 text-sm leading-7 text-muted">
+          {missions.map((m) => (
+            <li>{m}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-paper">
+    <div class="wrap">
+      <p class="eyebrow">Prinsip kerja</p>
+      <h2 class="display display-lg mt-2 mb-8">Nilai perusahaan.</h2>
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+        {values.map((v) => (
+          <article class="info-card">
+            <h3 class="display display-md">{v.name}</h3>
+            <p class="body-copy mt-2 line-clamp-3">{v.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="narrow text-center">
+      <p class="eyebrow">Berbasis di Malang</p>
+      <h2 class="display display-lg mt-3">Workshop MahaRaya di Malang.</h2>
+      <p class="body-copy mt-5">
+        Workshop MahaRaya berlokasi di {SITE.workshop} (wilayah Malang, Jawa Timur {SITE.postalCode}; koordinat {SITE.geo.latitude}, {SITE.geo.longitude} / {SITE.geo.dms}). Untuk informasi pengambilan barang, kunjungan, peninjauan produk, atau konsultasi pengadaan, hubungi admin terlebih dahulu.
+      </p>
+      <p class="text-sm font-bold text-ink mt-4">
+        Jam layanan: {SITE.serviceHours} <span class="font-normal text-muted">({SITE.serviceHoursNote})</span>
+      </p>
+      <div class="flex flex-wrap justify-center gap-3 mt-6">
+        <a
+          class="btn"
+          href={wa('Halo MahaRaya, saya ingin menghubungi Workshop Vila Gunung Buring Malang untuk konsultasi pengadaan / kunjungan.')}
+          target="_blank"
+          rel="noopener"
+        >
+          Hubungi Workshop
+        </a>
+        <a class="btn btn-outline" href="/kontak/">Halaman Kontak</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm bg-paper">
+    <div class="wrap grid lg:grid-cols-2 gap-6 items-start">
+      <CatalogRequest id="minta-katalog" />
+      <CorporateQuotation id="penawaran-resmi" />
+    </div>
+  </section>
+
+  <ContactStrip />
+</Base>

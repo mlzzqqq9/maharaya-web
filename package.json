@@ -1,0 +1,25 @@
+{
+  "name": "maharaya-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test:site": "node scripts/verify.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.16.0",
+    "@astrojs/sitemap": "^3.6.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "tailwindcss": "^4.1.0",
+    "@fontsource-variable/manrope": "^5.2.0",
+    "@fontsource-variable/cormorant-garamond": "^5.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.0",
+    "typescript": "^5.9.0"
+  }
+}
